@@ -87,7 +87,15 @@
   function start(mode, pack) {
     if (mode === 'daily') { const L = st.live; G = L && L.day === today() ? { mode, day: L.day, set: byText((L.qs || []).map((q, i, all) => i < L.log.length || BANK.some(p => p.q === q) ? q : (BANK.filter(p => !all.includes(p.q))[i] || BANK[i]).q), daily(issue())), log: L.log, end: L.end } : { mode, day: today(), set: daily(issue()), log: [] }; }
     else G = { mode, pack, log: [], set: mode === 'over' ? draw7() : shuffle(BANK.filter(p => p.p === pack), rnd()).slice(0, ROUNDS) };
-    Scene.board(true); Scene.set(score(G.log) / 10); sfx.ding(); ask();
+    const go = () => { Scene.board(true); Scene.set(score(G.log) / 10); sfx.ding(); ask(); };
+    G.log.length || G.end ? go() : walkIn(go); // a daily game already under way goes straight back to its prompt
+  }
+  // no clock runs during the walk. The answer box is focused now so phones keep the keyboard up for the first prompt
+  function walkIn(go) {
+    const mine = G; sfx.tick();
+    screen(`<div class="card"><h2 class="q">Heading in</h2><p style="margin-bottom:16px">Your first prompt is waiting upstairs.</p><form id="f"><input id="early" aria-label="Your answer. The first prompt is on its way" placeholder="Your answer" autocomplete="off" spellcheck="false"><button type="submit">Skip the walk</button></form></div>`, true);
+    $('#early').focus({ preventScroll: true }); $('#f').onsubmit = e => { e.preventDefault(); Scene.arrive(); };
+    Scene.walk(() => { if (G === mine) go(); });
   }
   const keep = () => { if (G.mode === 'daily') { st.live = { day: G.day, qs: G.set.map(p => p.q), log: G.log, end: G.end }; save(); } };
   const lights = n => `<div class="lights" aria-hidden="true">${G.set.map((_, i) => `<i class="${i === n ? 'now' : ''}" ${G.log[i] ? `style="background:${TILE[G.log[i].tier] || '#17111c'}"` : ''}></i>`).join('')}</div>`;
@@ -183,7 +191,7 @@
         <div class="row" style="margin-top:16px"><button class="go" id="b-go">Start the meeting</button><button id="b-home">Back to the lobby</button></div></div>`);
       const grab = () => names.forEach((_, i) => names[i] = $('#n' + i).value.trim());
       on('b-add', () => { grab(); names.push(''); paint(); $('#n' + (names.length - 1)).focus(); }); on('b-rem', () => { grab(); names.pop(); paint(); }); on('b-home', home);
-      on('b-go', () => { grab(); st.crew = names.slice(); save(); G = { crew: names.map((n, i) => ({ n: n || 'Player ' + (i + 1), x: 0 })), at: 0, deck: shuffle(BANK, rnd()) }; Scene.board(true); Scene.set(12); ready(); }); };
+      on('b-go', () => { grab(); st.crew = names.slice(); save(); G = { crew: names.map((n, i) => ({ n: n || 'Player ' + (i + 1), x: 0 })), at: 0, deck: shuffle(BANK, rnd()) }; walkIn(() => { Scene.board(true); Scene.set(12); ready(); }); }); };
     paint();
   }
   const crew = () => `<div class="crew">${G.crew.map((c, i) => `<span class="${c.x > 2 ? 'out' : i === G.at ? 'on' : ''}">${esc(c.n)} ${c.x > 2 ? 'fired' : 'x'.repeat(c.x)}</span>`).join('')}</div>`;

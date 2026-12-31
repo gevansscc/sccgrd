@@ -10,12 +10,15 @@ const Scene = (() => {
     car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
     goose: ['.........kkk...','........kkkkk..','........kWWkooo','........kWWk...','........kkk....','........kkk....','........kkk....','..ddddddkkk....','kddwddwddccc...','kkdddwddddcc...','.kddddddddcc...','..WWddddccc....','.....o..o......','.....o..o......','....oo.oo......']
   };
-  let W, H, S, small, alt = 0, from = 0, goal = 0, t0 = 0, dur = 0, who = '', people = [], riding = false, puff = 0, last = 0, landed = null, drawT = 0;
+  let W, H, S, small, alt = 0, from = 0, goal = 0, t0 = 0, dur = 0, who = '', people = [], riding = false, puff = 0, last = 0, landed = null, drawT = 0, stroll = null;
   const hash = (a, b = 0) => { let x = Math.imul(a + 71, 374761393) ^ Math.imul(b + 13, 668265263); x = Math.imul(x ^ x >>> 13, 1274126177); return ((x ^ x >>> 16) >>> 0) / 4294967296; };
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const spr = (a, x, y) => a.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') R(x + i, y + j, 1, 1, C[r[i]]); });
   // characters are 16x22 canvases made by cast.js; y is the floor they stand on
   const person = (c, x, y) => { if (c) g.drawImage(c.art, Math.round(x), Math.round(y) - 22); };
+  // one still drawing walks by lifting the left and right halves of its legs (rows 18 to 22) in turn
+  const stepping = (c, x, y, step) => { x = Math.round(x); y = Math.round(y) - 22;
+    g.drawImage(c.art, 0, 0, 16, 17, x, y - (step % 4 < 2 ? 0 : 1), 16, 17); g.drawImage(c.art, 0, 17, 8, 5, x, y + 17 - (step % 4 === 1 ? 1 : 0) - (step % 4 === 2 ? 1 : 0), 8, 5); g.drawImage(c.art, 8, 17, 8, 5, x + 8, y + 17 - (step % 4 === 3 ? 1 : 0) - (step % 4 === 0 ? 1 : 0), 8, 5); };
   const anyone = v => people[v * people.length | 0], me = () => people.find(c => c.id === who) || people[0];
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   // mute (0 to 1) greys the view behind the building, and veil (0 to 1) washes it with the haze colour, so the building stands forward
@@ -83,7 +86,15 @@ const Scene = (() => {
     // street
     if (gy < H) { const rail = tx + sh - 1 - wing; for (let x = 0; x < rail; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, rail, 1, C.k); R(0, gy - 6, rail, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
       const lx = tx - 34; R(lx, gy - 40, 2, 40, C.k); R(lx - 6, gy - 41, 10, 2, C.k); R(lx - 8, gy - 39, 5, 3, C.y);
-      if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); const c = me(); if (c) { const bag = mx - 2 + c.hand; person(c, mx - 3, gy); R(bag, gy - 9, 7, 5, C.w); R(bag + 2, gy - 10, 3, 1, C.k); } if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14); }
+      if (!riding && !alt) { const c = me(), start = tx - 20, dw = small ? 22 : 26, door = Math.round(small ? tx + sh + (tw - sh + 2) / 2 : tx + sh + 86) - dw / 2;
+        if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14);
+        let mx = start, inside = false, step = -1;
+        if (stroll && c) { const end = door + dw / 2 - 5, walk = (end - start) * 13, ms = Math.max(0, t - stroll.t0), enter = ms - walk; mx = start + (end - start) * Math.min(1, ms / walk); step = ms / 110 | 0; inside = enter > 0;
+          const open = Math.min(1, Math.max(0, (ms - walk + 350) / 250)) * (1 - Math.min(1, Math.max(0, (enter - 260) / 260))), leaf = Math.round(dw / 2 * (1 - open));
+          R(door, gy - 17, dw, 17, '#c98a4a'); R(door, gy - 17, dw, 3, '#ffdf8a'); if (inside && enter < 520) { g.imageSmoothingEnabled = false; g.drawImage(c.art, 0, 0, 16, 22, Math.round(door + dw / 2 - 6), gy - 17, 12, 17); }
+          for (const x of [door, door + dw - leaf]) if (leaf) { R(x, gy - 17, leaf, 17, C.g); if (leaf > 5) R(x + 2, gy - 14, leaf - 4, 12, C.c); } R(door - 1, gy - 18, dw + 2, 1, C.k); if (!open) R(door + dw / 2 - 1, gy - 17, 2, 17, C.k);
+          if (enter > 620) { const done = stroll.cb; stroll = null; riding = true; setTimeout(done); } }
+        if (c && !inside) { const bag = Math.round(mx) - 2 + c.hand, bob = step > 0 && step % 4 > 1 ? 1 : 0; R(mx - 1, gy - 1, 14, 1, C.k); step < 0 ? person(c, mx - 3, gy) : stepping(c, mx - 3, gy, step); R(bag, gy - 9 - bob, 7, 5, C.w); R(bag + 2, gy - 10 - bob, 3, 1, C.k); } }
       const cx = still.matches ? W * .3 : (t / 28) % (W + 260) - 40; spr(SP.car, Math.round(cx), gy + 5); }
   }
   // ---- the view from Riverside Drive: Detroit, the Ambassador Bridge, the river
@@ -160,8 +171,11 @@ const Scene = (() => {
   size(); document.fonts && document.fonts.load('8px "Press Start 2P"').then(() => draw(performance.now()), () => {}); requestAnimationFrame(loop);
   return {
     get alt() { return alt; },
-    set(f) { alt = goal = f; draw(performance.now()); },
-    board(b) { riding = b; draw(performance.now()); },
+    set(f) { stroll = null; alt = goal = f; draw(performance.now()); },
+    // the character walks from the riverfront into the Centre, then cb runs; skipped when the device asks for less motion
+    walk(cb) { if (still.matches || !people.length) return cb(); riding = false; alt = goal = 0; stroll = { t0: performance.now(), cb }; },
+    arrive() { if (!stroll) return; const cb = stroll.cb; stroll = null; cb(); },
+    board(b) { stroll = null; riding = b; draw(performance.now()); },
     to(f, cb) { from = alt; goal = f; t0 = performance.now(); dur = 500 + Math.abs(f - from) * 130; if (f === alt) { cb && cb(); return; } landed = cb; },
     people(list) { people = list; draw(performance.now()); },
     cast(w) { if (w) { who = w; draw(performance.now()); } return who; }
