@@ -12,7 +12,7 @@
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
 
   // ---- saving (this browser only)
-  let st = { hist: {}, best: 0, sound: true, who: '', live: null, crew: ['', ''] };
+  let st = { hist: {}, best: 0, sound: true, timed: true, still: false, music: false, who: '', live: null, crew: ['', ''] };
   try { Object.assign(st, JSON.parse(localStorage.getItem('mk1') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('mk1', JSON.stringify(st)); } catch (e) {} };
   Scene.cast(st.who);
@@ -34,8 +34,8 @@
   const daily = n => { const per = Math.floor(BANK.length / ROUNDS), c = Math.floor(n / per), i = ((n % per) + per) % per; return mix(1960 + c * 7919).slice(i * ROUNDS, i * ROUNDS + ROUNDS); };
   let deck = []; const draw7 = () => { if (deck.length < ROUNDS) deck = mix(rnd() | 0); return deck.splice(0, ROUNDS); };
 
-  let G = null, timer = 0;
-  const stop = () => { clearInterval(timer); timer = 0; };
+  let G = null, timer = 0, open = false; // open: a prompt is waiting for an answer, with or without a clock
+  const stop = () => { clearInterval(timer); timer = 0; open = false; Music.hush(false); };
   const screen = (html, home) => { stop(); document.body.className = home ? 'home' : ''; view.innerHTML = html; $('#ui').scrollTop = 0; };
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
   const score = a => a.reduce((s, x) => s + x.pts, 0);
@@ -52,11 +52,12 @@
         <button id="b-acc"><b>Accounts</b><small>Pick a topic</small></button>
         <button id="b-party"><b>Pitch meeting</b><small>Pass around, 2 to 8 players</small></button>
         ${online ? `<button id="b-board"><b>Leaderboard</b><small id="top">${topLine()}</small></button>` : '<button id="b-how"><b>House rules</b><small>How scoring works</small></button>'}</div>
-      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>
+      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button><button class="plain" id="b-time">Timer ${st.timed ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>
       <footer class="fine">For entertainment only. An homage to <a href="https://krillion.io" rel="noopener">Krillion</a>, not affiliated with or endorsed by it. No claim is made to its name, game or copyright. <button id="b-fine">Read the full notice</button></footer>`;
     on('b-day', () => done ? results({ mode: 'daily', day: today(), set: byText(done.map(x => x.q), daily(issue())), log: done, seen: true }) : start('daily'));
     on('b-over', () => start('over')); on('b-acc', accounts); on('b-party', partySetup); on('b-how', rules); on('b-board', () => board('today'));
     on('b-who', casting); on('b-fine', notice);
+    on('b-time', e => { st.timed = !st.timed; save(); e.target.textContent = 'Timer ' + (st.timed ? 'on' : 'off'); say(st.timed ? `Timer on. ${SECS} seconds for each prompt.` : 'Timer off. Take as long as you like on each prompt.'); });
     on('b-snd', e => { st.sound = !st.sound; save(); e.target.textContent = 'Sound ' + (st.sound ? 'on' : 'off'); if (st.sound) sfx.ding(); });
   }
   function notice() {
@@ -73,7 +74,7 @@
     on('b-home', home);
   }
   function rules() {
-    screen(`<div class="card"><h2>House rules</h2><p style="margin:14px 0">Seven prompts, ${SECS} seconds each. Type any answer that fits. A wrong guess costs nothing but time, so keep trying until the cigarette burns down. Small typos are forgiven. The rarer your answer, the more points, and every 10 points is one floor.</p>
+    screen(`<div class="card"><h2>House rules</h2><p style="margin:14px 0">Seven prompts, ${SECS} seconds each. Type any answer that fits. A wrong guess costs nothing but time, so keep trying until the cigarette burns down. Small typos are forgiven. If you'd rather not race the clock, turn the timer off in the lobby. Scoring stays the same. The rarer your answer, the more points, and every 10 points is one floor.</p>
       <ul class="ladder">${TIERS.map((t, i) => `<li><span class="t${i}">${PTS[i]} pts</span><span class="t${i}">${t}</span></li>`).join('')}</ul>
       <p style="margin:14px 0 18px">Rarity is set by the house: answers were sorted by hand, not by counting what other players said. The agency is made up. The view is Windsor, Ontario, looking across the river to Detroit from Riverside Drive West.</p><button id="b-home">Back to the lobby</button></div>`);
     on('b-home', home);
@@ -104,19 +105,19 @@
   function ask() {
     const n = G.log.length; if (n >= ROUNDS) return results(G); const p = G.set[n];
     screen(`<div class="card">${bar(n)}${lights(n)}<h2 class="q" id="q">${esc(p.q)}</h2>
-      <div class="cig" id="cig"><div class="filter"></div><div class="paper" id="paper"></div><div class="ember"></div><span class="px secs" id="secs"></span></div>
+      ${st.timed ? '<div class="cig" id="cig"><div class="filter"></div><div class="paper" id="paper"></div><div class="ember"></div><span class="px secs" id="secs"></span></div>' : '<p style="margin-bottom:14px">No time limit. Take as long as you like.</p>'}
       <form id="f"><input id="ans" aria-labelledby="q" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Pitch</button></form>
       <div class="bar" style="margin:12px 0 0"><p class="msg" id="msg" role="status" style="margin:0"></p><button class="plain" id="b-pass">Pass</button></div></div>`);
-    G.end = G.end || Date.now() + SECS * 1000; keep();
+    open = true; Music.hush(true); G.end = st.timed ? G.end || Date.now() + SECS * 1000 : 0; keep();
     let shown = -1; const paint = () => { const ms = G.end - Date.now(), s = Math.max(0, Math.ceil(ms / 1000)); $('#paper').style.width = `calc((100% - 130px) * ${Math.max(0, ms / SECS / 1000)})`;
       if (s !== shown) { shown = s; $('#secs').textContent = s; $('#cig').classList.toggle('hot', s <= 5); if (s <= 5 && s) sfx.tick(); } if (ms <= 0) done(null); };
-    timer = setInterval(paint, 100); $('#ans').focus({ preventScroll: true });
-    $('#f').onsubmit = e => { e.preventDefault(); const i = $('#ans'), v = i.value.trim(); if (!v || !timer) return; const hit = find(p, v); if (hit) return done(hit);
+    if (st.timed) timer = setInterval(paint, 100); $('#ans').focus({ preventScroll: true });
+    $('#f').onsubmit = e => { e.preventDefault(); const i = $('#ans'), v = i.value.trim(); if (!v || !open) return; const hit = find(p, v); if (hit) return done(hit);
       sfx.bad(); $('#msg').textContent = `"${v.slice(0, 30)}" isn't in our files. Try another.`; i.select(); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); };
-    on('b-pass', () => done(null)); on('b-quit', home); paint();
+    on('b-pass', () => done(null)); on('b-quit', home); if (st.timed) paint();
   }
   function done(hit) {
-    if (!timer) return; stop(); const n = G.log.length, p = G.set[n];
+    if (!open) return; stop(); const n = G.log.length, p = G.set[n];
     G.log.push(hit ? { q: p.q, a: hit.name, tier: hit.tier, pts: PTS[hit.tier] } : { q: p.q, a: '', tier: -1, pts: 0 }); G.end = 0;
     if (G.mode === 'daily' && G.log.length === ROUNDS) { st.hist[G.day] = G.log; st.live = null; st.best = Math.max(st.best, score(G.log)); save(); sync(); } else keep();
     const floors = score(G.log) / 10; if (hit) { sfx.good(hit.tier); Scene.to(floors, sfx.ding); } else sfx.out();
@@ -185,7 +186,7 @@
   // ---- pitch meeting: hot potato on one device
   function partySetup() {
     const names = st.crew.slice(); const paint = () => {
-      screen(`<div class="card"><h2>Pitch meeting</h2><p style="margin:14px 0">One device, one burning cigar, nobody knows how long. Give an answer nobody has used, then pass it left. Whoever is holding it when it goes out gets a strike. Three strikes and you're fired.</p>
+      screen(`<div class="card"><h2>Pitch meeting</h2><p style="margin:14px 0">${st.timed ? 'One device, one burning cigar, nobody knows how long. Give an answer nobody has used, then pass it left. Whoever is holding it when it goes out gets a strike.' : 'One device, no clock. Give an answer nobody has used, then pass it left. The first player to give up gets a strike.'} Three strikes and you're fired.</p>
         <div class="names">${names.map((n, i) => `<input id="n${i}" maxlength="14" placeholder="Player ${i + 1}" aria-label="Player ${i + 1}" value="${esc(n)}">`).join('')}</div>
         <div class="row">${names.length < 8 ? '<button id="b-add">Add player</button>' : ''}${names.length > 2 ? '<button id="b-rem">Remove last</button>' : ''}</div>
         <div class="row" style="margin-top:16px"><button class="go" id="b-go">Start the meeting</button><button id="b-home">Back to the lobby</button></div></div>`);
@@ -203,24 +204,33 @@
   function hot() {
     if (!G.deck.length) G.deck = shuffle(BANK, rnd()); const p = G.deck.pop(), used = new Set(), end = Date.now() + 20000 + Math.random() * 28000;
     screen(`<div class="card"><h2 class="q" id="q">${esc(p.q)}</h2><p class="big" id="turn" style="margin-bottom:12px"></p>
-      <form id="f"><input id="ans" aria-labelledby="q" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Pass it</button></form><p class="msg" id="msg" role="status"></p><p class="used" id="used"></p><div id="crew"></div></div>`);
+      <form id="f"><input id="ans" aria-labelledby="q" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Pass it</button></form>${st.timed ? '' : '<button class="plain" id="b-out" style="margin-top:12px">I give up</button>'}<p class="msg" id="msg" role="status"></p><p class="used" id="used"></p><div id="crew"></div></div>`);
     const paint = () => { $('#turn').textContent = G.crew[G.at].n + ' has it'; $('#crew').innerHTML = crew(); }; paint(); $('#ans').focus({ preventScroll: true });
-    let beat = 0; timer = setInterval(() => { if (Date.now() >= end) return boom(p); if (++beat % 10 === 0) sfx.tick(); }, 100);
-    $('#f').onsubmit = e => { e.preventDefault(); const i = $('#ans'), v = i.value.trim(); if (!v || !timer) return; const h = find(p, v);
+    open = true; Music.hush(true); on('b-out', () => open && boom()); let beat = 0; if (st.timed) timer = setInterval(() => { if (Date.now() >= end) return boom(p); if (++beat % 10 === 0) sfx.tick(); }, 100);
+    $('#f').onsubmit = e => { e.preventDefault(); const i = $('#ans'), v = i.value.trim(); if (!v || !open) return; const h = find(p, v);
       if (!h || used.has(h.name)) { sfx.bad(); $('#msg').textContent = h ? `${h.name} is taken. Try another.` : "That isn't in our files. Try another."; i.select(); return; }
       used.add(h.name); sfx.good(1); $('#msg').textContent = ''; $('#used').textContent = 'Used: ' + [...used].reverse().join(', '); i.value = ''; pass(); paint(); };
   }
   function boom() {
-    sfx.out(); const c = G.crew[G.at]; c.x++; const left = G.crew.filter(x => x.x < 3), over = left.length === 1; if (c.x > 2) pass();
+    stop(); sfx.out(); const c = G.crew[G.at]; c.x++; const left = G.crew.filter(x => x.x < 3), over = left.length === 1; if (c.x > 2) pass();
     screen(`<div class="card"><div class="px stamp t5">${c.x > 2 ? 'Fired' : 'Strike ' + c.x}</div><p class="big" style="margin-bottom:14px">${esc(c.n)} got burned</p>${over ? `<h2 style="margin-bottom:18px">${esc(left[0].n)} wins the account</h2>` : ''}<div class="row"><button class="go" id="b-go">${over ? 'New meeting' : 'Next round'}</button><button id="b-home">Leave</button></div>${crew()}</div>`);
     on('b-go', over ? partySetup : ready); on('b-home', home); if (over) Scene.to(70, sfx.ding);
     // a beat before Enter works, so nobody types through the result
     const b = $('#b-go'); b.disabled = true; setTimeout(() => { b.disabled = false; b.isConnected && b.focus({ preventScroll: true }); }, 900);
   }
+  // stops everything that moves in the scene; hidden when the device already asks for less motion
+  { const b = $('#b-motion'), paint = () => { b.textContent = st.still ? 'Play scene' : 'Pause scene'; Scene.pause(st.still); };
+    b.onclick = () => { st.still = !st.still; save(); paint(); }; paint(); }
+  // music is off until someone asks for it. On a return visit it waits for the first tap or key, as browsers require
+  { const b = $('#b-music'), paint = () => { b.textContent = 'Music ' + (st.music ? 'on' : 'off'); };
+    const play = () => Music.on().catch(() => { Music.off(); st.music = false; save(); paint(); say("The music didn't load."); });
+    b.onclick = () => { st.music = !st.music; save(); paint(); st.music ? play() : Music.off(); }; paint();
+    const first = e => { removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (st.music && e.target !== b) play(); };
+    addEventListener('pointerup', first, true); addEventListener('keydown', first, true); }
   globalThis.MK = { find, daily, norm };
-  view.innerHTML = '<h1>Madison<br>&amp; Kern</h1><p class="lead">Unlocking the filing cabinets.</p>';
+  view.innerHTML = '<div class="plate"><h1>Madison<br>&amp; Kern</h1><p class="lead">Unlocking the filing cabinets.</p></div>';
   // the game still runs if no character can be read; the tower is just empty
   const meet = Cast.load().catch(() => {}).then(() => { Scene.people(Cast.list); const old = { man: 'art-director.svg', woman: 'copywriter.svg' }[st.who] || st.who; st.who = (Cast.list.find(c => c.id === old) || Cast.list[0] || { id: '' }).id; Scene.cast(st.who); });
   Promise.all([loadBank(), meet]).then(() => { home(); if (online) Board.init(boardChanged); }, () => {
-    view.innerHTML = `<h1>Madison<br>&amp; Kern</h1><p class="lead">${location.protocol === 'file:' ? "The questions can't load when the page is opened straight from a folder. Open it from its web address instead; README.md explains how." : "The questions didn't load. Check your connection and reload the page."}</p>`; });
+    view.innerHTML = `<div class="plate"><h1>Madison<br>&amp; Kern</h1><p class="lead">${location.protocol === 'file:' ? "The questions can't load when the page is opened straight from a folder. Open it from its web address instead; README.md explains how." : "The questions didn't load. Check your connection and reload the page."}</p></div>`; });
 }

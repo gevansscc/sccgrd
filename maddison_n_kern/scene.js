@@ -4,7 +4,8 @@ const SKY_HOURS = { day: 7, evening: 17, night: 20 };
 // Pixel-art tower on the Windsor, Ontario riverfront, looking across to Detroit. Scene.alt is the floor the elevator is at (0-70); Scene.to(floor) rides there.
 const Scene = (() => {
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'); let paused = false;
+  const still = { get matches() { return paused || calm.matches; } }; // the device's setting, or the Pause scene button
   const FH = 30, C = {k:'#17111c',c:'#f8e9c6',r:'#b92c1a',g:'#e9aa35',t:'#1d6a68',w:'#6d3b22',s:'#eab48a',d:'#c98a62',W:'#ffffff',n:'#33405e',b:'#a9b8a8',o:'#dd6a2b',h:'#3a2030',y:'#f3c64f',e:'#7a7f86',q:'#54201a'};
   const SP = {
     car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
@@ -164,17 +165,19 @@ const Scene = (() => {
   function loop(t) {
     requestAnimationFrame(loop); if (t - last < 33) return; last = t;
     if (alt !== goal) { const p = still.matches ? 1 : Math.min(1, (t - t0) / dur), e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; alt = from + (goal - from) * e; if (p >= 1) { alt = goal; landed && landed(); landed = null; } }
-    else if (still.matches) return;
+    else if (still.matches) { if (stroll) { const cb = stroll.cb; stroll = null; cb(); } return; }
     draw(t);
   }
   addEventListener('resize', size); new MutationObserver(() => requestAnimationFrame(size)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   size(); document.fonts && document.fonts.load('8px "Press Start 2P"').then(() => draw(performance.now()), () => {}); requestAnimationFrame(loop);
   return {
     get alt() { return alt; },
+    when: clock, // 'day', 'evening' or 'night'
     set(f) { stroll = null; alt = goal = f; draw(performance.now()); },
     // the character walks from the riverfront into the Centre, then cb runs; skipped when the device asks for less motion
     walk(cb) { if (still.matches || !people.length) return cb(); riding = false; alt = goal = 0; stroll = { t0: performance.now(), cb }; },
     arrive() { if (!stroll) return; const cb = stroll.cb; stroll = null; cb(); },
+    pause(b) { paused = b; draw(performance.now()); },
     board(b) { stroll = null; riding = b; draw(performance.now()); },
     to(f, cb) { from = alt; goal = f; t0 = performance.now(); dur = 500 + Math.abs(f - from) * 130; if (f === alt) { cb && cb(); return; } landed = cb; },
     people(list) { people = list; draw(performance.now()); },
