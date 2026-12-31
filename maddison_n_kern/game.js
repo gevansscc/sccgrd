@@ -44,19 +44,28 @@
   function home() {
     G = null; screen('', true); Scene.board(false); Scene.set(0);
     const done = st.hist[today()], mid = st.live && st.live.day === today(), s = streak();
-    view.innerHTML = `<h1>Madison<br>&amp; Kern</h1>
-      <p class="lead">The graphic design quiz where the obvious answer keeps you in the mailroom. Go obscure and ride 70 floors above Riverside Drive.</p>
+    view.innerHTML = `<div class="plate"><h1>Madison<br>&amp; Kern</h1>
+      <p class="lead">The graphic design quiz where the obvious answer keeps you in the mailroom. Go obscure and ride 70 floors above Riverside Drive.</p></div>
       <button class="go" id="b-day"><b>${done ? "See today's result" : mid ? "Finish today's pitch" : "Play today's pitch"}</b><small>${done ? score(done) + ' of 700 points' : 'No. ' + issue() + ', seven prompts, one try'}</small></button>
       <div class="modes">
         <button id="b-over"><b>Overtime</b><small>Endless practice rounds</small></button>
         <button id="b-acc"><b>Accounts</b><small>Pick a topic</small></button>
         <button id="b-party"><b>Pitch meeting</b><small>Pass around, 2 to 8 players</small></button>
         ${online ? `<button id="b-board"><b>Leaderboard</b><small id="top">${topLine()}</small></button>` : '<button id="b-how"><b>House rules</b><small>How scoring works</small></button>'}</div>
-      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>`;
+      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>
+      <footer class="fine">For entertainment only. An homage to <a href="https://krillion.io" rel="noopener">Krillion</a>, not affiliated with or endorsed by it. No claim is made to its name, game or copyright. <button id="b-fine">Read the full notice</button></footer>`;
     on('b-day', () => done ? results({ mode: 'daily', day: today(), set: byText(done.map(x => x.q), daily(issue())), log: done, seen: true }) : start('daily'));
     on('b-over', () => start('over')); on('b-acc', accounts); on('b-party', partySetup); on('b-how', rules); on('b-board', () => board('today'));
-    on('b-who', casting);
+    on('b-who', casting); on('b-fine', notice);
     on('b-snd', e => { st.sound = !st.sound; save(); e.target.textContent = 'Sound ' + (st.sound ? 'on' : 'off'); if (st.sound) sfx.ding(); });
+  }
+  function notice() {
+    screen(`<div class="card notice"><h2>The fine print</h2>
+      <p>Madison &amp; Kern is a free game made for entertainment only. It is an homage to <a href="https://krillion.io" rel="noopener">Krillion</a>, the game that inspired it.</p>
+      <p>It is not affiliated with, sponsored by or endorsed by Krillion or its makers. We claim no copyright, trademark or other right in Krillion. Those rights belong to their owners.</p>
+      <p>Brands, typefaces, artworks, films and people are named only as quiz questions and answers. Their names and trademarks belong to their owners, and naming them does not suggest any connection or endorsement.</p>
+      <p>The agency is made up. Answers and scores may contain mistakes and are not a reference source.</p><button id="b-home">Back to the lobby</button></div>`);
+    on('b-home', home);
   }
   function casting() {
     screen(`<div class="card"><h2>Who's going up?</h2><div class="cast">${Cast.list.map((c, i) => `<button data-c="${i}" aria-pressed="${c.id === st.who}"><img src="${c.art.toDataURL()}" alt="" width="64" height="88"><b>${esc(c.name)}</b>${c.by ? `<small>by ${esc(c.by)}</small>` : ''}</button>`).join('')}</div><button id="b-home">Back to the lobby</button></div>`, true);

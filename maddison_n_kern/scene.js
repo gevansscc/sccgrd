@@ -5,7 +5,7 @@ const SKY_HOURS = { day: 7, evening: 17, night: 20 };
 const Scene = (() => {
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const FH = 30, C = {k:'#17111c',c:'#f8e9c6',r:'#c8321f',g:'#e9aa35',t:'#1d6a68',w:'#6d3b22',s:'#eab48a',d:'#c98a62',W:'#ffffff',n:'#33405e',b:'#a9b8a8',o:'#dd6a2b',h:'#3a2030',y:'#f3c64f',e:'#7a7f86',q:'#54201a'};
+  const FH = 30, C = {k:'#17111c',c:'#f8e9c6',r:'#b92c1a',g:'#e9aa35',t:'#1d6a68',w:'#6d3b22',s:'#eab48a',d:'#c98a62',W:'#ffffff',n:'#33405e',b:'#a9b8a8',o:'#dd6a2b',h:'#3a2030',y:'#f3c64f',e:'#7a7f86',q:'#54201a'};
   const SP = {
     car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
     goose: ['.........kkk...','........kkkkk..','........kWWkooo','........kWWk...','........kkk....','........kkk....','........kkk....','..ddddddkkk....','kddwddwddccc...','kkdddwddddcc...','.kddddddddcc...','..WWddddccc....','.....o..o......','.....o..o......','....oo.oo......']
@@ -18,11 +18,12 @@ const Scene = (() => {
   const person = (c, x, y) => { if (c) g.drawImage(c.art, Math.round(x), Math.round(y) - 22); };
   const anyone = v => people[v * people.length | 0], me = () => people.find(c => c.id === who) || people[0];
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  // mute (0 to 1) greys the view behind the building, and veil (0 to 1) washes it with the haze colour, so the building stands forward
   // each list runs from the horizon up; step is how fast it changes up the screen, climb how far it moves by floor 70
   const SKY = {
-    day: { c: ['#b9e2e6', '#93d0e0', '#6dbad8', '#4aa0cb', '#3585b8', '#2a6ea3'], step: .4, climb: 2.4 },
-    evening: { c: ['#c8321f', '#b02a26', '#7c2136', '#46193b', '#21142f', '#17111c'], step: .1, climb: 4.2 },
-    night: { c: ['#34305f', '#292650', '#1f1d40', '#171632', '#100f25', '#0b0a1a'], step: .3, climb: 2.8 }
+    day: { c: ['#b9e2e6', '#93d0e0', '#6dbad8', '#4aa0cb', '#3585b8', '#2a6ea3'], step: .4, climb: 2.4, haze: '#e4eef0', veil: .3, mute: .45 },
+    evening: { c: ['#c8321f', '#b02a26', '#7c2136', '#46193b', '#21142f', '#17111c'], step: .1, climb: 4.2, haze: '#d8a08c', veil: .2, mute: .5 },
+    night: { c: ['#34305f', '#292650', '#1f1d40', '#171632', '#100f25', '#0b0a1a'], step: .3, climb: 2.8, haze: '#7c80a4', veil: .2, mute: .5 }
   };
   const asked = new URLSearchParams(location.search).get('sky');
   const clock = () => { if (Object.hasOwn(SKY, asked || '')) return asked; const h = new Date().getHours(); return h >= SKY_HOURS.night || h < SKY_HOURS.day ? 'night' : h >= SKY_HOURS.evening ? 'evening' : 'day'; };
@@ -63,19 +64,20 @@ const Scene = (() => {
     if (day) { disc(small ? rx - 12 : rx - 26, H * .17 + alt * .2, small ? 8 : 18, '#ffe08a'); clouds(t); } else if (!dark) disc(small ? rx - 12 : rx - 26, sunY, sr, C.g);
     if (moon) disc(W * (small ? .12 : .56), H * .15 - (dark ? 0 : (70 - alt) * 3), small ? 6 : 12, C.c);
     geese(t); detroit(shore, k, rx, night); if (!small) bridge(shore, k, night); river(shore, k, rx, sr, night, t, moon);
+    const S0 = SKY[time]; g.globalCompositeOperation = 'saturation'; g.globalAlpha = S0.mute; R(0, 0, W, H, '#808080'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = S0.veil * (time === 'evening' ? 1 - night * .5 : 1); R(0, 0, W, H, S0.haze); g.globalAlpha = 1;
     // tower
     const f0 = Math.max(0, Math.floor((cam + base - H) / FH) - 1), f1 = Math.min(70, Math.ceil((cam + base) / FH) + 1);
-    R(tx - 3, Y(71 * FH), tw + 6, 71 * FH + POD, C.k);
+    R(tx - 7, Y(71 * FH) + 4, 4, 71 * FH + POD, 'rgba(23,17,28,.35)'); R(tx - 3, Y(71 * FH), tw + 6, 71 * FH + POD, C.k);
     g.font = '8px "Press Start 2P"'; g.textBaseline = 'top'; g.textAlign = 'center';
     for (let f = f0; f <= f1; f++) {
       const y = Y((f + 1) * FH); R(tx, y + 2, sh, FH - 2, '#2a1d30'); R(tx + 2, y + 2, 1, FH - 2, '#4a3350'); R(tx + sh - 3, y + 2, 1, FH - 2, '#4a3350');
-      g.fillStyle = '#8f7362'; g.fillText(f || 'L', tx + sh / 2 + 1, y + 13);
+      g.fillStyle = '#c4a692'; g.fillText(f || 'L', tx + sh / 2 + 1, y + 13);
       for (let k = 0; k < rooms; k++) { const x = tx + sh + 3 + k * (rw + 3); office(x, y + 2, rw, f, k); }
       R(tx - 3, y, tw + 6, 2, f % 10 ? '#4a3350' : C.g);
     }
     // the Centre for the Arts at street level, and the tower roof
     const gy = Y(-POD), wing = sh + (small ? 30 : 67); if (gy - 100 < H) centre(tx, sh, tw, wing, gy, night, t);
-    const ry = Y(71 * FH); if (ry > -60) { R(tx + 6, ry - 10, tw - 12, 10, C.k); const on = still.matches || (t / 700 | 0) % 6; ['K', '&', 'M'].forEach((c, i) => { g.fillStyle = on || i ? C.r : '#5a2350'; g.fillText(c, tx + tw / 2 + 12 - i * 12, ry - 24); }); R(tx + tw / 2 - 18, ry - 14, 36, 2, C.g); }
+    const ry = Y(71 * FH); if (ry > -60) { R(tx + 6, ry - 10, tw - 12, 10, C.k); const on = still.matches || (t / 700 | 0) % 6; R(tx + tw / 2 - 20, ry - 27, 40, 17, C.k); ['K', '&', 'M'].forEach((c, i) => { g.fillStyle = on || i ? '#ff6a4a' : '#5a2350'; g.fillText(c, tx + tw / 2 + 12 - i * 12, ry - 24); }); R(tx + tw / 2 - 18, ry - 14, 36, 2, C.g); }
     // elevator
     if (riding || alt > 0) { const y = base - FH; R(tx + sh / 2, 0, 1, Math.max(0, y + 2), '#a38a6a'); R(tx + 1, y + 2, sh - 2, FH - 3, C.g); R(tx + 3, y + 4, sh - 6, FH - 8, C.c); R(tx + 3, y + 4, sh - 6, 2, '#fff6de'); person(me(), tx + 5, base - 4); }
     // street
@@ -105,9 +107,10 @@ const Scene = (() => {
   function tiny(text, x, y, c, z = 1) { [...text].forEach((ch, i) => TINY[ch].forEach((row, dy) => [...row].forEach((d, dx) => { if (d === '#') R(x + (i * 4 + dx) * z, y + dy * z, z, z, c); }))); }
   // St. Clair College Centre for the Arts: curved glass wing, stone block with a glass peak, glass wing on a pillar
   function centre(tx, sh, tw, wing, gy, n, t) {
-    const glass = tone('#57a9c4', '#3f8a92', '#24465c', n), pale = tone('#d5eef0', '#a9d0c8', '#4a6a80', n), stone = tone('#ecdfc4', '#dcc9a6', '#7a6a78', n), shade = tone('#c9b392', '#b89c7c', '#55465e', n), sun = tone('#8fd0de', '#e9a04a', '#e9a04a', n), L = tx + sh - 1 - wing;
+    const glass = tone('#57a9c4', '#3f8a92', '#24465c', n), pale = tone('#d5eef0', '#a9d0c8', '#4a6a80', n), stone = tone('#ecdfc4', '#dcc9a6', '#6a5b6a', n), shade = tone('#c9b392', '#b89c7c', '#55465e', n), sun = tone('#8fd0de', '#e9a04a', '#e9a04a', n), L = tx + sh - 1 - wing;
+    R(L - 6, gy - 45, 4, 45, 'rgba(23,17,28,.35)'); R(L - 2, gy - 50, 2, 50, C.k);
     // left wing: panes get narrower and the roofline drops as the wall curves away
-    for (let x = 0; x < wing; x++) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7), top = gy - 56 + d, low = gy - 17 - Math.round(d / 3); R(L + x, top, 1, low - top, glass); R(L + x, top, 1, 2, stone); R(L + x, low, 1, 2, stone); R(L + x, low + 2, 1, gy - low - 2, '#241a2a'); for (const f of [.24, .5, .76]) R(L + x, top + (low - top) * f, 1, f === .5 ? 2 : 1, f === .5 ? pale : C.k); }
+    for (let x = 0; x < wing; x++) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7), top = gy - 56 + d, low = gy - 17 - Math.round(d / 3); R(L + x, top - 2, 1, 2, C.k); R(L + x, top, 1, low - top, glass); R(L + x, top, 1, 2, stone); R(L + x, low, 1, 2, stone); R(L + x, low + 2, 1, gy - low - 2, '#241a2a'); for (const f of [.24, .5, .76]) R(L + x, top + (low - top) * f, 1, f === .5 ? 2 : 1, f === .5 ? pale : C.k); }
     for (let x = wing - 1, w = 7; x > 0; x -= Math.max(2, Math.round(w)), w *= .9) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7); R(L + x, gy - 54 + d, 1, 37 - d - Math.round(d / 3), pale); }
     for (let i = 0; i < wing / 5; i++) { const x = 5 + hash(i, 51) * (wing - 10), y = gy - 48 + (hash(i, 52) * 4 | 0) * 8; R(L + x, y, 3, 4, hash(i, 53) > .4 ? sun : C.c); }
     for (let x = 3; x < wing; x += small ? 8 : 12) { R(L + x, gy - 15, 2, 15, shade); if (x + 9 < wing) R(L + x + 4, gy - 11, 5, 11, tone('#7fb9c9', '#e9a04a', C.g, n)); }
@@ -117,11 +120,11 @@ const Scene = (() => {
     R(bx - 1, bt - 1, bw + 1, gy - bt + 1, C.k); R(bx, bt, bw - 1, gy - bt, stone); R(bx, bt, bw - 1, 2, tone('#fff8e6', '#f8e9c6', '#8f7f8c', n));
     for (let y = bt + 12; y < gy; y += 12) R(bx, y, bw - 1, 1, tone('#d9c8a6', '#cbb591', '#6b5b6c', n));
     if (slot) { R(bx + bw - slot - 2, bt + 3, slot, gy - bt - 12, '#1f3a48'); for (let y = bt + 8; y < gy - 14; y += 8) R(bx + bw - slot - 2, y, slot, 1, pale); }
-    const mid = bx + (bw - slot - 1) / 2; tiny('ST CLAIR', mid - 15, bt + 6, tone(C.k, C.k, '#fff3d0', n)); tiny('ARTS', mid - 15, bt + 14, tone('#2b6b3a', '#2b6b3a', '#8fe08a', n), 2);
+    const mid = bx + (bw - slot - 1) / 2; tiny('ST CLAIR', mid - 15, bt + 6, tone(C.k, C.k, '#fff3d0', n)); tiny('ARTS', mid - 15, bt + 14, tone('#1f5a2e', '#1f5a2e', '#b6f5ae', n), 2);
     const doors = (x, w) => { R(x - 1, gy - 18, w + 2, 18, C.k); R(x, gy - 17, w, 17, C.g); R(x + 2, gy - 14, w / 2 - 3, 12, C.c); R(x + w / 2 + 1, gy - 14, w / 2 - 3, 12, C.c); R(x + w / 2 - 1, gy - 17, 2, 17, C.k); };
     if (small) { doors(mid - 11, 22); R(mid - 9, gy - 28, 18, 8, C.r); tiny('201', mid - 5, gy - 27, C.c); return; }
     // right wing, running off the edge of the screen
-    const rx = bx + bw, rw = W - rx; R(rx, gy - 58, rw, 58, '#241a2a'); R(rx, gy - 58, rw, 2, stone); R(rx, gy - 56, rw, 27, glass); for (const y of [49, 41, 34]) R(rx, gy - y, rw, 1, pale); for (let x = 7; x < rw; x += 8) R(rx + x, gy - 56, 1, 27, pale);
+    const rx = bx + bw, rw = W - rx; R(rx, gy - 58, rw, 58, '#241a2a'); R(rx, gy - 60, rw, 2, C.k); R(rx, gy - 58, rw, 2, stone); R(rx, gy - 56, rw, 27, glass); for (const y of [49, 41, 34]) R(rx, gy - y, rw, 1, pale); for (let x = 7; x < rw; x += 8) R(rx + x, gy - 56, 1, 27, pale);
     for (let i = 0; i < 6; i++) R(rx + 1 + (hash(i, 61) * rw / 8 | 0) * 8, gy - 48 + (i % 2) * 8, 5, 5, i % 3 ? sun : C.c);
     R(rx, gy - 29, rw, 10, C.k); R(rx, gy - 28, rw, 8, C.r); tiny('201 RIVERSIDE', rx + 5, gy - 27, C.c); doors(rx + 21, 26); for (const x of [8, 56]) { R(rx + x, gy - 19, 5, 19, stone); R(rx + x + 4, gy - 19, 1, 19, shade); }
     const px = W - 16; { const f = still.matches ? 0 : (t / 400 | 0) % 2; R(px - 1, gy - 87, 3, 29, C.k); R(px, gy - 86, 13, 9 + f, C.k); R(px, gy - 86, 1, 28, C.c); R(px + 1, gy - 85, 3, 7, C.r); R(px + 4, gy - 85 + f, 4, 7, C.W); R(px + 5, gy - 83 + f, 2, 3, C.r); R(px + 8, gy - 85, 3, 7, C.r); }
