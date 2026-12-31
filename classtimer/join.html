@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join the review line</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#141414;--blue:#9fdcf2;--yellow:#ffc629;--green:#4fd17f;--slate:#46515b;--paper:#fff;--focus:#0a5bd3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--blue);color:var(--ink);font:18px/1.45 Archivo,Helvetica,Arial,sans-serif;transition:background .4s}
+body.wait{background:var(--slate);--ink:#fff;--paper:#141414;--focus:#9fdcf2}
+body.next{background:var(--yellow)}
+body.up{background:var(--green)}
+main{max-width:480px;margin:0 auto;padding:36px 24px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:38px;line-height:1.04;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere}
+p{margin:0}
+[hidden]{display:none!important}
+form{display:flex;flex-direction:column;gap:8px}
+label{font-weight:650}
+button,input,select{font:inherit;color:inherit;min-height:56px;border-radius:6px;border:2px solid var(--ink)}
+input,select{width:100%;padding:8px 14px;font-size:22px;background:#fff;margin-bottom:10px}
+#code{text-transform:uppercase;letter-spacing:.12em}
+button{padding:8px 22px;font-weight:650;cursor:pointer;background:var(--ink);color:var(--paper);font-size:20px}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#big{font-size:150px;line-height:.9;font-weight:800;font-stretch:78%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#err{font-weight:650}
+.note{font-size:16px}
+#sound{background:transparent;color:var(--ink);font-size:18px}
+@media (prefers-reduced-motion:no-preference){body.up{animation:turn .5s 4 alternate}@keyframes turn{from{background:var(--green)}to{background:#fff}}}
+</style>
+</head>
+<body>
+<main>
+  <form id="f" autocomplete="off">
+    <h1 id="title">Join the review line</h1>
+    <p class="note" style="margin-bottom:10px">First name or nickname only. Use the same one each time, and leave out your last name.</p>
+    <div id="clsBox" hidden><label for="cls">Your class</label><select id="cls"><option value="">Choose your class</option></select></div>
+    <label for="name">First name or nickname</label>
+    <input id="name" maxlength="24" autocapitalize="words" spellcheck="false" required>
+    <div id="codeBox"><label for="code">Code on the class screen</label><input id="code" maxlength="8" autocapitalize="characters" spellcheck="false"></div>
+    <button id="btn">Add me</button>
+    <p id="err" role="alert"></p>
+  </form>
+  <section id="place" hidden aria-live="polite">
+    <h1 id="head"></h1>
+    <div id="big"></div>
+    <p id="more"></p>
+    <p id="how" class="note"></p>
+  </section>
+  <button id="sound" type="button" aria-pressed="false" hidden>Turn on sound</button>
+  <button id="again" type="button" hidden>Sign up again</button>
+</main>
+<script type="module">
+import {firebaseConfig, classes} from './config.js';
+const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
+const asked = (params.get('class') || '').toLowerCase(), known = Object.hasOwn(classes, asked);
+let cls = known ? asked : '', KEY = 'review-place-v2-' + cls;
+const today = () => new Date().toLocaleDateString('en-CA');
+const read = () => { try { const m = JSON.parse(localStorage.getItem(KEY)); return m && m.day === today() ? m : null; } catch { return null; } };
+let me = cls ? read() : null, live = null, db, sdk;
+const keep = m => { me = m; try { m ? localStorage.setItem(KEY, JSON.stringify(m)) : localStorage.removeItem(KEY); } catch {} show(); };
+const code = (params.get('c') || '').toUpperCase();
+$('code').value = code; $('codeBox').hidden = !!code; $('code').required = !code;
+
+// ---- Alerts: a buzz where the phone allows it (Android), an optional sound, and the screen colour ----
+// Slate: waiting. Yellow: next. Green: come to the front.
+const canBuzz = 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
+let audio = null, soundOn = false, lock = null;
+function chime(notes) {
+  if (!soundOn || !audio) return;
+  audio.resume().then(() => notes.forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .22;
+    o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .22);
+  })).catch(() => {});
+}
+$('sound').onclick = () => {
+  soundOn = !soundOn;
+  if (soundOn) { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); chime([660]); } catch { soundOn = false; } }
+  $('sound').setAttribute('aria-pressed', soundOn); $('sound').textContent = soundOn ? 'Sound is on. Turn off' : 'Turn on sound';
+};
+function alertFor(stage) {   // once each time you become next or up, not on every refresh
+  if ((me.told || '') === stage) return;
+  me.told = stage; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {}
+  if (stage === 'next') { if (canBuzz) navigator.vibrate(250); chime([660]); }
+  if (stage === 'up') { if (canBuzz) navigator.vibrate([400, 150, 400, 150, 800]); chime([660, 880, 660, 880]); }
+}
+async function awake(on) {   // a locked phone can't buzz, so keep the screen on while waiting
+  try {
+    if (!on) { const l = lock; lock = null; if (l && l !== 1) await l.release(); return; }
+    if (lock || document.hidden || !navigator.wakeLock) return;
+    lock = 1; const l = await navigator.wakeLock.request('screen'); lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
+  } catch { lock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) show(); });
+
+const lead = () => live && me && live.cur === me.id && live.starts ? Math.min(60, Math.max(0, Math.ceil((live.starts - Date.now()) / 1000))) : 0;
+let left = 0;
+setInterval(() => { if (left || lead()) show(); }, 500);
+
+function show() {
+  $('f').hidden = !!me; $('place').hidden = !me; $('again').hidden = true; document.body.className = '';
+  if (!me) { $('sound').hidden = true; awake(false); return; }
+  document.body.className = 'wait'; left = lead();
+  let head = `Thanks, ${me.name}`, big = '', more = "Your name was sent. Your place appears here once it's on the class screen.", again = false;
+  const at = live ? live.order.indexOf(me.id) : -1;
+  if (live && live.cur === me.id) {
+    head = left ? `${me.name}, come to the front` : `${me.name}, it's your turn`; document.body.className = 'up';
+    big = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : ''; more = left ? 'Bring your work. Your review starts when this reaches zero.' : 'Your review has started.';
+  }
+  else if (live && live.done.includes(me.id)) { head = `All done, ${me.name}`; more = 'Your review is finished for today.'; again = true; }
+  else if (at >= 0) {
+    const ahead = at + (live.cur ? 1 : 0);
+    if (!at) document.body.className = 'next';
+    head = at ? `${me.name}, your place in line` : `${me.name}, you're next`; big = at + 1;
+    more = [ahead ? `About ${ahead * live.target} minutes.` : '', at ? '' : 'Get your work ready.'].join(' ').trim();
+  } else if (me.seen) { head = `${me.name}, you're off the list`; more = 'Ask your instructor, or sign up again.'; again = true; }
+  if (live && !me.seen && (at >= 0 || live.cur === me.id || live.done.includes(me.id))) { me.seen = true; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} }
+  $('big').setAttribute('aria-hidden', !!left); if ($('head').textContent !== head) $('head').textContent = head; $('big').textContent = big; $('big').hidden = !big; if ($('more').textContent !== more) $('more').textContent = more; $('again').hidden = !again;
+  const waiting = !again && document.body.className !== 'up';
+  $('how').hidden = $('sound').hidden = !waiting;
+  $('how').textContent = canBuzz ? 'Keep this page open. Your phone will buzz and turn yellow when you\'re next, then green when it\'s your turn.'
+    : 'Keep this page open. The screen turns yellow when you\'re next and green when it\'s your turn. For an alert you can hear, turn on sound.';
+  awake(waiting);
+  if (live) alertFor(live.cur === me.id ? 'up' : at === 0 ? 'next' : '');
+}
+$('again').onclick = () => keep(null);
+$('f').onsubmit = async e => {
+  e.preventDefault(); if (!db) return;
+  const name = $('name').value.trim().replace(/\s+/g, ' '), c = $('code').value.trim().toUpperCase();
+  if (!cls) return $('cls').focus();
+  if (!name) return $('name').focus();
+  $('btn').disabled = true; $('btn').textContent = 'Adding'; $('err').textContent = '';
+  const slow = setTimeout(() => $('err').textContent = 'Still sending. Keep this page open.', 8000);
+  const ref = sdk.doc(sdk.collection(db, 'classes', cls, 'signups'));
+  try {
+    if (!navigator.onLine) throw {code: 'offline'};
+    await sdk.setDoc(ref, {name, code: c, at: sdk.serverTimestamp()});
+    keep({id: ref.id, name, day: today()});
+  } catch (x) {
+    if (x.code === 'permission-denied') { $('err').textContent = "That code isn't active. Scan the QR code on the class screen again, or type its code."; $('codeBox').hidden = false; $('code').required = true; }
+    else $('err').textContent = "Your name wasn't added. Check your connection and try again.";
+  }
+  clearTimeout(slow); $('btn').disabled = false; $('btn').textContent = 'Add me';
+};
+if (cls) $('title').textContent = `Join the ${classes[cls].name} review line`;
+else {
+  $('clsBox').hidden = false; $('cls').required = true;
+  for (const [k, c] of Object.entries(classes)) $('cls').add(new Option(c.name, k));
+  $('cls').onchange = () => { cls = $('cls').value; KEY = 'review-place-v2-' + cls; live = null; me = cls ? read() : null; follow(); show(); };
+}
+let stop = null;
+function follow() {   // live place in line, for the chosen class
+  if (stop) stop(); stop = null; if (!db || !cls) return;
+  stop = sdk.onSnapshot(sdk.doc(db, 'classes', cls, 'live', 'status'), s => { const d = s.data(); live = d && d.day === today() ? d : null; show(); }, () => {});
+}
+show();
+if (!firebaseConfig) { $('btn').disabled = true; $('err').textContent = "Phone sign-up isn't set up yet. Add your name on the class screen."; }
+else try {
+  sdk = await import('./vendor/join-sdk.js');
+  db = sdk.getFirestore(sdk.initializeApp(firebaseConfig));
+  follow();
+} catch { $('btn').disabled = true; $('err').textContent = "This page didn't finish loading. Refresh to try again."; }
+</script>
+</body>
+</html>
