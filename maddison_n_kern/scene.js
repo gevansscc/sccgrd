@@ -1,3 +1,6 @@
+// The sky follows the player's clock (24-hour time). Change these hours to suit. Add ?sky=day, ?sky=evening or ?sky=night to the address to preview one.
+const SKY_HOURS = { day: 7, evening: 17, night: 20 };
+
 // Pixel-art tower on the Windsor, Ontario riverfront, looking across to Detroit. Scene.alt is the floor the elevator is at (0-70); Scene.to(floor) rides there.
 const Scene = (() => {
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
@@ -15,8 +18,18 @@ const Scene = (() => {
   const person = (c, x, y) => { if (c) g.drawImage(c.art, Math.round(x), Math.round(y) - 22); };
   const anyone = v => people[v * people.length | 0], me = () => people.find(c => c.id === who) || people[0];
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-  const SKY = ['#c8321f', '#b02a26', '#7c2136', '#46193b', '#21142f', '#17111c'];
-  const sky = v => { v = Math.max(0, Math.min(4.99, v)); const i = v | 0; return mix(SKY[i], SKY[i + 1], v - i); };
+  // each list runs from the horizon up; step is how fast it changes up the screen, climb how far it moves by floor 70
+  const SKY = {
+    day: { c: ['#b9e2e6', '#93d0e0', '#6dbad8', '#4aa0cb', '#3585b8', '#2a6ea3'], step: .4, climb: 2.4 },
+    evening: { c: ['#c8321f', '#b02a26', '#7c2136', '#46193b', '#21142f', '#17111c'], step: .1, climb: 4.2 },
+    night: { c: ['#34305f', '#292650', '#1f1d40', '#171632', '#100f25', '#0b0a1a'], step: .3, climb: 2.8 }
+  };
+  const asked = new URLSearchParams(location.search).get('sky');
+  const clock = () => { if (Object.hasOwn(SKY, asked || '')) return asked; const h = new Date().getHours(); return h >= SKY_HOURS.night || h < SKY_HOURS.day ? 'night' : h >= SKY_HOURS.evening ? 'evening' : 'day'; };
+  let time = 'evening';
+  const sky = v => { const c = SKY[time].c; v = Math.max(0, Math.min(4.99, v)); const i = v | 0; return mix(c[i], c[i + 1], v - i); };
+  // a scenery colour: its daytime version, or evening fading to night by n
+  const tone = (day, evening, night, n) => time === 'day' ? day : mix(evening, night, n);
 
   function size() {
     const r = cv.getBoundingClientRect(); small = innerWidth <= 700;
@@ -36,18 +49,20 @@ const Scene = (() => {
     if (m === 5) { const a = hash(n, k + 6) * people.length | 0; R(x + 15, y + 4, 8, 3, C.c); person(people[a], x + 1, f); person(people[(a + 1) % people.length], x + 21, f); }
   }
   function draw(t) {
-    drawT = t;
+    drawT = t; time = clock();
     const cam = alt * FH, up = Math.min(1, alt / 5), curb = H * (small ? .9 : .87), shift = H * (small ? .22 : .3) * up, ground = Math.round(curb - shift);
     // floor L sits on the roof of the Centre, POD pixels above the street
     const POD = 57, base = Math.round(Math.max(FH + 1, curb - POD) * (1 - up) + (curb - shift) * up);
     const Y = wy => Math.round(base - wy + cam);
-    for (let i = 0; i < 7; i++) R(0, i * H / 7, W, H / 7 + 1, sky(alt / 70 * 4.2 + (6 - i) * .1));
-    if (alt > 22) for (let i = 0; i < 60; i++) if (hash(i, 5) < (alt - 22) / 40) R(hash(i, 1) * W, hash(i, 2) * H * .8, 1, 1, hash(i, (t / 600 | 0) % 9) > .15 ? C.c : C.g);
+    for (let i = 0; i < 7; i++) R(0, i * H / 7, W, H / 7 + 1, sky(alt / 70 * SKY[time].climb + (6 - i) * SKY[time].step));
+    const day = time === 'day', dark = time === 'night', stars = day ? 0 : dark ? 1 : (alt - 22) / 40;
+    for (let i = 0; i < 60; i++) if (hash(i, 5) < stars) R(hash(i, 1) * W, hash(i, 2) * H * .8, 1, 1, hash(i, (t / 600 | 0) % 9) > .15 ? C.c : C.g);
     const rw = small ? 40 : 42, rooms = small ? 1 : Math.max(1, Math.min(2, ((W * .4 - 30) / (rw + 3)) | 0)), tw = 30 + rooms * (rw + 3) + 3, tx = Math.round(small ? W - tw - 3 : W - tw - W * .04), sh = 26;
-    const k = small ? .5 : Math.min(1.1, H / 260), shore = Math.round(ground - (small ? 15 : 34) + cam * (small ? .02 : .055)), rx = small ? tx * .66 : (W * .49 + tx) / 2, night = Math.min(1, alt / 40);
-    const sr = small ? 13 : 30, sunY = shore - (small ? 34 : 128) * k * (small ? 2 : 1) + alt * (small ? 1.6 : 4); // the sun sets as you ride up
-    disc(small ? rx - 12 : rx - 26, sunY, sr, C.g); if (alt > 38) disc(W * (small ? .12 : .56), H * .13 + (70 - alt) * -3, small ? 6 : 12, C.c);
-    geese(t); detroit(shore, k, rx, night); if (!small) bridge(shore, k, night); river(shore, k, rx, sr, night, t);
+    const k = small ? .5 : Math.min(1.1, H / 260), shore = Math.round(ground - (small ? 15 : 34) + cam * (small ? .02 : .055)), rx = small ? tx * .66 : (W * .49 + tx) / 2, night = dark ? 1 : Math.min(1, alt / 40), moon = dark || !day && alt > 38;
+    const sr = small ? 13 : 30, sunY = shore - (small ? 34 : 128) * k * (small ? 2 : 1) + alt * (small ? 1.6 : 4); // in the evening the sun sets as you ride up
+    if (day) { disc(small ? rx - 12 : rx - 26, H * .17 + alt * .2, small ? 8 : 18, '#ffe08a'); clouds(t); } else if (!dark) disc(small ? rx - 12 : rx - 26, sunY, sr, C.g);
+    if (moon) disc(W * (small ? .12 : .56), H * .15 - (dark ? 0 : (70 - alt) * 3), small ? 6 : 12, C.c);
+    geese(t); detroit(shore, k, rx, night); if (!small) bridge(shore, k, night); river(shore, k, rx, sr, night, t, moon);
     // tower
     const f0 = Math.max(0, Math.floor((cam + base - H) / FH) - 1), f1 = Math.min(70, Math.ceil((cam + base) / FH) + 1);
     R(tx - 3, Y(71 * FH), tw + 6, 71 * FH + POD, C.k);
@@ -71,9 +86,9 @@ const Scene = (() => {
   }
   // ---- the view from Riverside Drive: Detroit, the Ambassador Bridge, the river
   function detroit(y, k, rx, n) {
-    const far = mix('#96271f', '#2b1a3a', n), mid = mix('#6f1a22', '#22152f', n), lite = mix('#a8362a', '#4a3158', n);
+    const far = tone('#86b9cb', '#96271f', '#2b1a3a', n), mid = tone('#416f8d', '#6f1a22', '#22152f', n), lite = tone('#75a5bb', '#a8362a', '#4a3158', n), win = tone('#a5d0da', C.g, C.g, n);
     const B = (x, w, h, c, up = 0) => R(x - w * k / 2, y - (h + up) * k, w * k, h * k + 1, c); // centred block
-    const lit = (x, w, h, sd, gap = 6) => { for (let a = 5; a < h - 4; a += gap) for (let b = 2; b < w - 2; b += 4) if (hash(a * 7 + sd, b) > .74 - n * .12) R(x + (b - w / 2) * k, y - (h - a) * k, 1, k > .8 ? 2 : 1, C.g); };
+    const lit = (x, w, h, sd, gap = 6) => { for (let a = 5; a < h - 4; a += gap) for (let b = 2; b < w - 2; b += 4) if (hash(a * 7 + sd, b) > .74 - n * .12) R(x + (b - w / 2) * k, y - (h - a) * k, 1, k > .8 ? 2 : 1, win); };
     let x = -6, i = 0; while (x < W + 10) { const w = 10 + hash(i, 3) * 18, h = 16 + hash(i, 4) * 34; R(x, y - h * k, w * k + 1, h * k + 1, far); x += w * k + hash(i, 6) * 3; i++; }
     const at = d => rx - d * k; let p;
     p = at(52); B(p, 24, 84, mid); B(p, 18, 92, mid); for (const s of [-6, 6]) { B(p + s * k, 9, 5, mid, 92); B(p + s * k, 5, 5, mid, 97); B(p + s * k, 1, 9, mid, 102); } lit(p, 22, 84, 1); // One Detroit Center
@@ -82,7 +97,7 @@ const Scene = (() => {
     p = at(132); B(p, 13, 100, mid); lit(p, 11, 100, 4); p = at(156); B(p, 16, 66, mid); B(p, 12, 74, '#1d6a68'); lit(p, 14, 64, 5); // Hudson's site tower, Book Tower
     p = at(-34); B(p, 20, 44, mid); lit(p, 18, 44, 6);
     // Renaissance Center: four round towers around a taller one
-    const tube = (o, w, h, sd) => { const c = rx + o * k; B(c, w, h, mid); B(c, w - 2, 2, lite, h - 4); R(c - w * k / 2, y - h * k, Math.max(1, 2 * k), h * k, lite); for (let b = 4; b < w - 1; b += 3) if (k > .8) R(c + (b - w / 2) * k, y - (h - 6) * k, 1, (h - 14) * k, mix(mid, '#17111c', .35)); lit(c, w, h, sd, 7); };
+    const tube = (o, w, h, sd) => { const c = rx + o * k; B(c, w, h, mid); B(c, w - 2, 2, lite, h - 4); R(c - w * k / 2, y - h * k, Math.max(1, 2 * k), h * k, lite); for (let b = 4; b < w - 1; b += 3) if (k > .8) R(c + (b - w / 2) * k, y - (h - 6) * k, 1, (h - 14) * k, mix(mid, '#17111c', time === 'day' ? .18 : .35)); lit(c, w, h, sd, 7); };
     tube(-15, 12, 78, 11); tube(15, 12, 78, 12); tube(0, 19, 116, 13); B(rx, 13, 4, mid, 116); B(rx, 1, 8, mid, 120); tube(-24, 13, 72, 14); tube(24, 13, 72, 15); B(rx, 66, 11, mid); R(rx - 32 * k, y - 6 * k, 64 * k, 1, C.g);
   }
   // 3x5 letters, one row of dots per string, for signs in the scene
@@ -90,19 +105,19 @@ const Scene = (() => {
   function tiny(text, x, y, c, z = 1) { [...text].forEach((ch, i) => TINY[ch].forEach((row, dy) => [...row].forEach((d, dx) => { if (d === '#') R(x + (i * 4 + dx) * z, y + dy * z, z, z, c); }))); }
   // St. Clair College Centre for the Arts: curved glass wing, stone block with a glass peak, glass wing on a pillar
   function centre(tx, sh, tw, wing, gy, n, t) {
-    const glass = mix('#3f8a92', '#24465c', n), pale = mix('#a9d0c8', '#4a6a80', n), stone = mix('#dcc9a6', '#7a6a78', n), shade = mix('#b89c7c', '#55465e', n), sun = '#e9a04a', L = tx + sh - 1 - wing;
+    const glass = tone('#57a9c4', '#3f8a92', '#24465c', n), pale = tone('#d5eef0', '#a9d0c8', '#4a6a80', n), stone = tone('#ecdfc4', '#dcc9a6', '#7a6a78', n), shade = tone('#c9b392', '#b89c7c', '#55465e', n), sun = tone('#8fd0de', '#e9a04a', '#e9a04a', n), L = tx + sh - 1 - wing;
     // left wing: panes get narrower and the roofline drops as the wall curves away
     for (let x = 0; x < wing; x++) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7), top = gy - 56 + d, low = gy - 17 - Math.round(d / 3); R(L + x, top, 1, low - top, glass); R(L + x, top, 1, 2, stone); R(L + x, low, 1, 2, stone); R(L + x, low + 2, 1, gy - low - 2, '#241a2a'); for (const f of [.24, .5, .76]) R(L + x, top + (low - top) * f, 1, f === .5 ? 2 : 1, f === .5 ? pale : C.k); }
     for (let x = wing - 1, w = 7; x > 0; x -= Math.max(2, Math.round(w)), w *= .9) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7); R(L + x, gy - 54 + d, 1, 37 - d - Math.round(d / 3), pale); }
     for (let i = 0; i < wing / 5; i++) { const x = 5 + hash(i, 51) * (wing - 10), y = gy - 48 + (hash(i, 52) * 4 | 0) * 8; R(L + x, y, 3, 4, hash(i, 53) > .4 ? sun : C.c); }
-    for (let x = 3; x < wing; x += small ? 8 : 12) { R(L + x, gy - 15, 2, 15, shade); if (x + 9 < wing) R(L + x + 4, gy - 11, 5, 11, mix(sun, C.g, n)); }
+    for (let x = 3; x < wing; x += small ? 8 : 12) { R(L + x, gy - 15, 2, 15, shade); if (x + 9 < wing) R(L + x + 4, gy - 11, 5, 11, tone('#7fb9c9', '#e9a04a', C.g, n)); }
     // stone block
     const bx = tx + sh, bw = small ? tw - sh + 3 : 52, bt = gy - 64, slot = small ? 0 : 7;
     for (let i = 0; i < 6; i++) R(bx + bw - 15 + i, bt - 2 - i * 2, 14 - i * 2, 2, i % 2 ? pale : glass); R(bx + bw - 8, bt - 15, 1, 3, C.k);
-    R(bx - 1, bt - 1, bw + 1, gy - bt + 1, C.k); R(bx, bt, bw - 1, gy - bt, stone); R(bx, bt, bw - 1, 2, mix('#f8e9c6', '#8f7f8c', n));
-    for (let y = bt + 12; y < gy; y += 12) R(bx, y, bw - 1, 1, mix('#cbb591', '#6b5b6c', n));
+    R(bx - 1, bt - 1, bw + 1, gy - bt + 1, C.k); R(bx, bt, bw - 1, gy - bt, stone); R(bx, bt, bw - 1, 2, tone('#fff8e6', '#f8e9c6', '#8f7f8c', n));
+    for (let y = bt + 12; y < gy; y += 12) R(bx, y, bw - 1, 1, tone('#d9c8a6', '#cbb591', '#6b5b6c', n));
     if (slot) { R(bx + bw - slot - 2, bt + 3, slot, gy - bt - 12, '#1f3a48'); for (let y = bt + 8; y < gy - 14; y += 8) R(bx + bw - slot - 2, y, slot, 1, pale); }
-    const mid = bx + (bw - slot - 1) / 2; tiny('ST CLAIR', mid - 15, bt + 6, C.k); tiny('ARTS', mid - 15, bt + 14, '#2b6b3a', 2);
+    const mid = bx + (bw - slot - 1) / 2; tiny('ST CLAIR', mid - 15, bt + 6, tone(C.k, C.k, '#fff3d0', n)); tiny('ARTS', mid - 15, bt + 14, tone('#2b6b3a', '#2b6b3a', '#8fe08a', n), 2);
     const doors = (x, w) => { R(x - 1, gy - 18, w + 2, 18, C.k); R(x, gy - 17, w, 17, C.g); R(x + 2, gy - 14, w / 2 - 3, 12, C.c); R(x + w / 2 + 1, gy - 14, w / 2 - 3, 12, C.c); R(x + w / 2 - 1, gy - 17, 2, 17, C.k); };
     if (small) { doors(mid - 11, 22); R(mid - 9, gy - 28, 18, 8, C.r); tiny('201', mid - 5, gy - 27, C.c); return; }
     // right wing, running off the edge of the screen
@@ -112,23 +127,24 @@ const Scene = (() => {
     const px = W - 16; { const f = still.matches ? 0 : (t / 400 | 0) % 2; R(px - 1, gy - 87, 3, 29, C.k); R(px, gy - 86, 13, 9 + f, C.k); R(px, gy - 86, 1, 28, C.c); R(px + 1, gy - 85, 3, 7, C.r); R(px + 4, gy - 85 + f, 4, 7, C.W); R(px + 5, gy - 83 + f, 2, 3, C.r); R(px + 8, gy - 85, 3, 7, C.r); }
   }
   function bridge(y, k, n) { // Ambassador Bridge, drawn large because it's nearer than the skyline
-    const c = mix('#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = y - 172 * k, deck = y - 50 * k;
+    const c = tone('#2c5468', '#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = y - 172 * k, deck = y - 50 * k;
     const low = (b - a) / 2, sag = x => { const u = (x - a - low) / low; return deck - 7 * k - (deck - top - 7 * k) * u * u; };
     R(-2, deck, W * .47, 3, c); for (let x = -2; x < W * .46; x += 5) R(x, deck + 3, 1, 3, c); R(-2, deck + 6, W * .46, 1, c);
     for (let x = Math.round(a); x <= b; x += 1) { const v = sag(x); R(x, v, 1, 2, c); if ((x - Math.round(a)) % 6 === 0) { R(x, v, 1, deck - v, c); R(x, v - 1, 1, 1, C.g); } }
     for (let x = Math.round(b); x < W * .46; x++) { const v = top + (deck - top) * (x - b) / (W * .1); if (v < deck) R(x, v, 1, 2, c); } for (let x = 0; x < a; x++) R(x, top + (a - x) * 4 * k, 1, 4, c);
     for (const p of [a, b]) { for (const s of [-6, 5]) R(p + s * k, top, 3 * k, y - top, c); R(p - 7 * k, top - 3, 16 * k, 4, c); for (let v = top + 14 * k; v < y - 8; v += 24 * k) { R(p - 6 * k, v, 14 * k, 2, c); if (v + 24 * k < deck) for (let q = 0; q < 11; q++) { R(p + (q - 5) * k, v + q * 2.1 * k, 1, 2, c); R(p + (6 - q) * k, v + q * 2.1 * k, 1, 2, c); } } R(p, top - 6, 2, 3, C.r); }
   }
-  function river(y, k, rx, sr, n, t) {
-    if (y >= H) return; const m = still.matches ? 0 : t; R(0, y, W, H - y, mix('#1d5a60', '#132a3e', n)); R(0, y, W, 1, mix('#e07a3a', '#6a4a78', n));
-    for (let i = 0; i < 70; i++) { const d = hash(i, 31) ** 1.4 * Math.max(26, H - y), yy = y + 2 + d, w = 4 + d * .22; R((hash(i, 32) * (W + 40) + m / 400 * (1 + d / 40)) % (W + 40) - 20, yy, w, 1, hash(i, 33) > .5 ? mix('#2f7a78', '#24465c', n) : mix('#154449', '#0e1f30', n)); }
-    for (let i = 0; i < 12; i++) { const w = sr * (1.5 - i * .09) * (.6 + hash(i, (m / 500 | 0) % 7) * .5); R((alt > 38 ? W * (small ? .12 : .56) : small ? rx - 12 : rx - 26) - w / 2, y + 2 + i * 2, w, 1, alt > 38 ? '#8f8a86' : mix(C.g, '#a8552e', n)); }
+  function river(y, k, rx, sr, n, t, moon) {
+    if (y >= H) return; const m = still.matches ? 0 : t; R(0, y, W, H - y, tone('#2e86a8', '#1d5a60', '#132a3e', n)); R(0, y, W, 1, tone('#d9f0ef', '#e07a3a', '#6a4a78', n));
+    for (let i = 0; i < 70; i++) { const d = hash(i, 31) ** 1.4 * Math.max(26, H - y), yy = y + 2 + d, w = 4 + d * .22; R((hash(i, 32) * (W + 40) + m / 400 * (1 + d / 40)) % (W + 40) - 20, yy, w, 1, hash(i, 33) > .5 ? tone('#6cb8cf', '#2f7a78', '#24465c', n) : tone('#23708f', '#154449', '#0e1f30', n)); }
+    for (let i = 0; i < 12; i++) { const w = sr * (1.5 - i * .09) * (.6 + hash(i, (m / 500 | 0) % 7) * .5); R((moon ? W * (small ? .12 : .56) : small ? rx - 12 : rx - 26) - w / 2, y + 2 + i * 2, w, 1, moon ? '#8f8a86' : tone('#fff0b8', C.g, '#a8552e', n)); }
     // lake freighter: wheelhouse at the bow, engine house at the stern
     const L = small ? 46 : 104, u = small ? .6 : 1, fx = Math.round(still.matches ? W * .4 : (t / 70 + W * .45) % (W + L * 2) - L), fy = y + (small ? 6 : 15) + Math.max(0, alt - 5) * (small ? 0 : .35);
     R(fx, fy, L, 7 * u, '#7a2318'); R(fx + L, fy - 2 * u, 3, 6 * u, '#7a2318'); R(fx + 2, fy + 7 * u, L, 1, C.k); R(fx, fy, L, 1, C.c); for (let i = 16 * u; i < L - 20 * u; i += 6 * u) R(fx + i, fy - 1, 4 * u, 1, C.b);
     R(fx + L - 14 * u, fy - 5 * u, 12 * u, 5 * u, C.c); R(fx + L - 12 * u, fy - 9 * u, 8 * u, 4 * u, C.c); R(fx + L - 11 * u, fy - 8 * u, 7 * u, 1, C.k); R(fx + 2, fy - 6 * u, 12 * u, 6 * u, C.c); R(fx + 6 * u, fy - 12 * u, 5 * u, 6 * u, C.k); R(fx + 6 * u, fy - 10 * u, 5 * u, 2 * u, C.r);
-    if (!still.matches) for (let i = 0; i < 4; i++) R(fx + 6 * u - i * 5 * u - (t / 200 | 0) % 5, fy - (14 + i * 2) * u, (3 + i) * u, 2 * u, mix('#b98a7a', '#5a4a68', n));
+    if (!still.matches) for (let i = 0; i < 4; i++) R(fx + 6 * u - i * 5 * u - (t / 200 | 0) % 5, fy - (14 + i * 2) * u, (3 + i) * u, 2 * u, tone('#eef3f3', '#b98a7a', '#5a4a68', n));
   }
+  function clouds(t) { const m = still.matches ? 0 : t / 260; for (let i = 0; i < 5; i++) { const w = (small ? 14 : 30) + hash(i, 71) * (small ? 10 : 26), x = (hash(i, 72) * (W + 80) + m * (.5 + hash(i, 73))) % (W + 80) - 60, y = H * (.05 + hash(i, 74) * .38) + alt * .3, h = small ? 2 : 4; R(x, y, w, h, '#def1f3'); R(x + w * .18, y - h, w * .5, h, '#def1f3'); R(x + w * .34, y - h * 2, w * .22, h, '#def1f3'); R(x + 3, y + h, w * .8, 1, '#b7dde6'); } }
   function geese(t) { if (still.matches) return; const x = (t / 45) % (W * 2.2) - 40, y = H * .1 + alt * .2, f = (t / 220 | 0) % 2; for (let i = -3; i <= 3; i++) { const a = x - Math.abs(i) * 7, b = y + i * 4; R(a, b, 3, 1, C.k); R(a - 1, b - (f ? 1 : -1), 1, 1, C.k); R(a + 3, b, 1, 1, C.k); } }
   function disc(x, y, r, c) { for (let j = -r; j < r; j += 2) { const w = Math.round(Math.sqrt(r * r - j * j)); R(x - w, y + j, w * 2, 2, c); } }
   function loop(t) {

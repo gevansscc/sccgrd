@@ -15,7 +15,7 @@ body{margin:0;color-scheme:light;background:var(--ink);color:var(--cream);font:2
 #ui{position:relative;height:100%;width:min(640px,60%);padding:24px 16px 24px max(4vw,16px);overflow-y:auto;display:flex;flex-direction:column}
 #view{margin:auto 0;width:100%}
 h1,h2,.px{font-family:"Press Start 2P",VT323,monospace;font-weight:400;margin:0}
-h1{font-size:clamp(28px,4.7vw,52px);line-height:1.2;text-shadow:4px 4px 0 var(--ink)}
+h1{font-size:clamp(28px,4.7vw,52px);line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),5px 5px 0 var(--ink)}
 h2{font-size:clamp(16px,2vw,21px);line-height:1.5}
 p{margin:0}
 .lead{text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink);font-size:25px;margin:18px 0 22px;max-width:23em}
@@ -112,10 +112,10 @@ ul{list-style:none;margin:0;padding:0}
 <canvas id="scene" aria-hidden="true"></canvas>
 <main id="ui"><div id="view"></div></main>
 <div id="live" class="sr" aria-live="polite"></div>
-<script src="bank.js"></script>
-<script src="cast.js"></script>
-<script src="scene.js"></script>
-<script src="board.js"></script>
-<script src="game.js"></script>
+<script src="bank.js?v=2"></script>
+<script src="cast.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="board.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
