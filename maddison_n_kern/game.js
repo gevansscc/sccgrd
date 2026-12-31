@@ -12,13 +12,14 @@
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
 
   // ---- saving (this browser only)
-  let st = { hist: {}, best: 0, sound: true, timed: true, still: false, music: false, who: '', live: null, crew: ['', ''] };
+  let st = { hist: {}, best: 0, audio: false, timed: true, who: '', live: null, crew: ['', ''] };
   try { Object.assign(st, JSON.parse(localStorage.getItem('mk1') || '{}')); } catch (e) {}
+  if (st.music) st.audio = true; delete st.music; delete st.sound; delete st.still; // settings from older versions
   const save = () => { try { localStorage.setItem('mk1', JSON.stringify(st)); } catch (e) {} };
   Scene.cast(st.who);
 
   // ---- sound
-  let ac; const beep = (notes, type = 'square') => { if (!st.sound) return; try {
+  let ac; const beep = (notes, type = 'square') => { if (!st.audio) return; try {
     ac = ac || new AudioContext(); ac.resume(); let t = ac.currentTime + .01;
     for (const [f, d] of notes) { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(.045, t); v.gain.linearRampToValueAtTime(0, t + d); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d); t += d * .8; }
   } catch (e) {} };
@@ -52,13 +53,12 @@
         <button id="b-acc"><b>Accounts</b><small>Pick a topic</small></button>
         <button id="b-party"><b>Pitch meeting</b><small>Pass around, 2 to 8 players</small></button>
         ${online ? `<button id="b-board"><b>Leaderboard</b><small id="top">${topLine()}</small></button>` : '<button id="b-how"><b>House rules</b><small>How scoring works</small></button>'}</div>
-      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button><button class="plain" id="b-time">Timer ${st.timed ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>
+      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-time">Timer ${st.timed ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>
       <footer class="fine">For entertainment only. An homage to <a href="https://krillion.io" rel="noopener">Krillion</a>, not affiliated with or endorsed by it. No claim is made to its name, game or copyright. <button id="b-fine">Read the full notice</button></footer>`;
     on('b-day', () => done ? results({ mode: 'daily', day: today(), set: byText(done.map(x => x.q), daily(issue())), log: done, seen: true }) : start('daily'));
     on('b-over', () => start('over')); on('b-acc', accounts); on('b-party', partySetup); on('b-how', rules); on('b-board', () => board('today'));
     on('b-who', casting); on('b-fine', notice);
     on('b-time', e => { st.timed = !st.timed; save(); e.target.textContent = 'Timer ' + (st.timed ? 'on' : 'off'); say(st.timed ? `Timer on. ${SECS} seconds for each prompt.` : 'Timer off. Take as long as you like on each prompt.'); });
-    on('b-snd', e => { st.sound = !st.sound; save(); e.target.textContent = 'Sound ' + (st.sound ? 'on' : 'off'); if (st.sound) sfx.ding(); });
   }
   function notice() {
     screen(`<div class="card notice"><h2>The fine print</h2>
@@ -218,14 +218,11 @@
     // a beat before Enter works, so nobody types through the result
     const b = $('#b-go'); b.disabled = true; setTimeout(() => { b.disabled = false; b.isConnected && b.focus({ preventScroll: true }); }, 900);
   }
-  // stops everything that moves in the scene; hidden when the device already asks for less motion
-  { const b = $('#b-motion'), paint = () => { b.textContent = st.still ? 'Play scene' : 'Pause scene'; Scene.pause(st.still); };
-    b.onclick = () => { st.still = !st.still; save(); paint(); }; paint(); }
-  // music is off until someone asks for it. On a return visit it waits for the first tap or key, as browsers require
-  { const b = $('#b-music'), paint = () => { b.textContent = 'Music ' + (st.music ? 'on' : 'off'); };
-    const play = () => Music.on().catch(() => { Music.off(); st.music = false; save(); paint(); say("The music didn't load."); });
-    b.onclick = () => { st.music = !st.music; save(); paint(); st.music ? play() : Music.off(); }; paint();
-    const first = e => { removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (st.music && e.target !== b) play(); };
+  // one button for music and sound effects. Both are off until someone asks for them. On a return visit the music waits for the first tap or key, as browsers require
+  { const b = $('#b-snd'), paint = () => { b.setAttribute('aria-pressed', st.audio); b.title = 'Sound ' + (st.audio ? 'on' : 'off'); };
+    const play = () => Music.on().catch(() => say("The music didn't load. Sound effects are still on."));
+    b.onclick = () => { st.audio = !st.audio; save(); paint(); if (st.audio) { sfx.ding(); play(); } else Music.off(); }; paint();
+    const first = e => { removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (st.audio && !b.contains(e.target)) play(); };
     addEventListener('pointerup', first, true); addEventListener('keydown', first, true); }
   globalThis.MK = { find, daily, norm };
   view.innerHTML = '<div class="plate"><h1>Madison<br>&amp; Kern</h1><p class="lead">Unlocking the filing cabinets.</p></div>';

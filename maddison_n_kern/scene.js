@@ -4,8 +4,7 @@ const SKY_HOURS = { day: 7, evening: 17, night: 20 };
 // Pixel-art tower on the Windsor, Ontario riverfront, looking across to Detroit. Scene.alt is the floor the elevator is at (0-70); Scene.to(floor) rides there.
 const Scene = (() => {
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'); let paused = false;
-  const still = { get matches() { return paused || calm.matches; } }; // the device's setting, or the Pause scene button
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   const FH = 30, C = {k:'#17111c',c:'#f8e9c6',r:'#b92c1a',g:'#e9aa35',t:'#1d6a68',w:'#6d3b22',s:'#eab48a',d:'#c98a62',W:'#ffffff',n:'#33405e',b:'#a9b8a8',o:'#dd6a2b',h:'#3a2030',y:'#f3c64f',e:'#7a7f86',q:'#54201a'};
   const SP = {
     car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
@@ -177,7 +176,6 @@ const Scene = (() => {
     // the character walks from the riverfront into the Centre, then cb runs; skipped when the device asks for less motion
     walk(cb) { if (still.matches || !people.length) return cb(); riding = false; alt = goal = 0; stroll = { t0: performance.now(), cb }; },
     arrive() { if (!stroll) return; const cb = stroll.cb; stroll = null; cb(); },
-    pause(b) { paused = b; draw(performance.now()); },
     board(b) { stroll = null; riding = b; draw(performance.now()); },
     to(f, cb) { from = alt; goal = f; t0 = performance.now(); dur = 500 + Math.abs(f - from) * 130; if (f === alt) { cb && cb(); return; } landed = cb; },
     people(list) { people = list; draw(performance.now()); },

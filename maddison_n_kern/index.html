@@ -14,7 +14,10 @@ body{margin:0;color-scheme:light;background:var(--ink);color:var(--cream);font:2
 #scene{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 #ui{position:relative;height:100%;width:min(640px,60%);padding:24px 16px 24px max(4vw,16px);overflow-y:auto;display:flex;flex-direction:column}
 #view{margin:auto 0;width:100%}
-#tools{position:fixed;right:16px;bottom:16px;display:flex;gap:10px}#tools button{font-size:18px}
+#b-snd{position:fixed;right:20px;bottom:20px;width:72px;height:72px;padding:0;display:grid;place-items:center}
+#b-snd svg{width:48px;height:48px;fill:var(--ink)}#b-snd .halo{fill:var(--cream)}#b-snd .cut{fill:var(--red)}
+#b-snd[aria-pressed=false] .cone{transform:translateX(3px)}
+#b-snd[aria-pressed=true] :is(.halo,.cut),#b-snd[aria-pressed=false] .wave{display:none}
 h1,h2,.px{font-family:"Press Start 2P",VT323,monospace;font-weight:400;margin:0}
 h1{font-size:clamp(28px,4.7vw,52px);line-height:1.2;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),5px 5px 0 var(--ink)}
 h2{font-size:clamp(16px,2vw,21px);line-height:1.5}
@@ -104,7 +107,7 @@ ul{list-style:none;margin:0;padding:0}
  body.home #scene{height:36dvh}
  #ui{width:100%;height:70dvh;margin-top:30dvh;padding:16px 16px 28px;background:var(--red)}
  body.home #ui{height:64dvh;margin-top:36dvh}
- #tools{top:8px;left:8px;right:auto;bottom:auto;flex-direction:column;align-items:flex-start;gap:6px}
+ #b-snd{top:10px;left:10px;right:auto;bottom:auto;width:56px;height:56px}#b-snd svg{width:32px;height:32px}
  #view{margin:0}.wide{display:none}
  h1{font-size:clamp(22px,8.2vw,40px)}
  .plate{margin:0;background:none;border:0;padding:0;box-shadow:none}.plate .lead{margin:10px 0 14px;font-size:22px}
@@ -113,19 +116,19 @@ ul{list-style:none;margin:0;padding:0}
  .q{min-height:0;margin-bottom:12px}
  .cig{margin-bottom:12px}
 }
-@media(prefers-reduced-motion:reduce){.shake{animation:none}#b-motion{display:none}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style>
 </head>
 <body class="home">
 <canvas id="scene" aria-hidden="true"></canvas>
 <main id="ui"><div id="view"></div></main>
-<div id="tools"><button class="plain" id="b-music">Music off</button><button class="plain" id="b-motion">Pause scene</button></div>
+<button id="b-snd" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path class="cone" d="M1 5h3v6h-3zM4 4h1v8h-1zM5 3h1v10h-1zM6 2h1v12h-1zM7 1h1v14h-1z"/><path class="wave" d="M9 5h1v1h-1zM10 6h1v4h-1zM9 10h1v1h-1zM11 3h1v1h-1zM12 4h1v1h-1zM13 5h1v6h-1zM12 11h1v1h-1zM11 12h1v1h-1z"/><path class="halo" d="M0 0h3v1h-3zM0 1h4v1h-4zM1 2h4v1h-4zM2 3h4v1h-4zM3 4h4v1h-4zM4 5h4v1h-4zM5 6h4v1h-4zM6 7h4v1h-4zM7 8h4v1h-4zM8 9h4v1h-4zM9 10h4v1h-4zM10 11h4v1h-4zM11 12h4v1h-4zM12 13h4v1h-4zM13 14h3v1h-3zM14 15h2v1h-2z"/><path class="cut" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM4 4h2v1h-2zM5 5h2v1h-2zM6 6h2v1h-2zM7 7h2v1h-2zM8 8h2v1h-2zM9 9h2v1h-2zM10 10h2v1h-2zM11 11h2v1h-2zM12 12h2v1h-2zM13 13h2v1h-2zM14 14h2v1h-2zM15 15h1v1h-1z"/></svg></button>
 <div id="live" class="sr" aria-live="polite"></div>
-<script src="bank.js?v=5"></script>
-<script src="cast.js?v=5"></script>
-<script src="scene.js?v=5"></script>
-<script src="music.js?v=5"></script>
-<script src="board.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="bank.js?v=6"></script>
+<script src="cast.js?v=6"></script>
+<script src="scene.js?v=6"></script>
+<script src="music.js?v=6"></script>
+<script src="board.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
