@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" font-family="Menlo,Consolas,monospace" font-size="15" fill="#17111c"><rect width="900" height="600" fill="#f8e9c6"/><rect width="900" height="46" fill="#c8321f"/><text x="24" y="30" fill="#f8e9c6" font-size="19" font-weight="bold">Madison &amp; Kern character spec: 16 × 22 grid, 160 × 220 px artboard</text><rect x="90" y="90" width="320" height="440" fill="#fff"/><g shape-rendering="crispEdges">  <g id="navy" fill="#33405e">
+    <rect x="190" y="150" width="120" height="20"/>
+    <rect x="190" y="170" width="120" height="20"/>
+    <rect x="150" y="210" width="200" height="20"/>
+    <rect x="170" y="310" width="40" height="20"/>
+    <rect x="290" y="310" width="40" height="20"/>
+    <rect x="150" y="330" width="80" height="20"/>
+    <rect x="270" y="330" width="80" height="20"/>
+    <rect x="150" y="350" width="80" height="20"/>
+    <rect x="270" y="350" width="80" height="20"/>
+    <rect x="150" y="370" width="100" height="20"/>
+    <rect x="270" y="370" width="80" height="20"/>
+    <rect x="150" y="390" width="200" height="20"/>
+    <rect x="170" y="410" width="160" height="20"/>
+    <rect x="170" y="430" width="160" height="20"/>
+    <rect x="170" y="450" width="60" height="20"/>
+    <rect x="270" y="450" width="60" height="20"/>
+    <rect x="170" y="470" width="60" height="20"/>
+    <rect x="270" y="470" width="60" height="20"/>
+    <rect x="170" y="490" width="60" height="20"/>
+    <rect x="270" y="490" width="60" height="20"/>
+  </g>
+  <g id="ink" fill="#17111c">
+    <rect x="190" y="190" width="120" height="20"/>
+    <rect x="210" y="250" width="20" height="20"/>
+    <rect x="270" y="250" width="20" height="20"/>
+    <rect x="230" y="450" width="40" height="20"/>
+    <rect x="170" y="510" width="60" height="20"/>
+    <rect x="270" y="510" width="60" height="20"/>
+  </g>
+  <g id="skin" fill="#eab48a">
+    <rect x="190" y="230" width="120" height="20"/>
+    <rect x="190" y="250" width="20" height="20"/>
+    <rect x="230" y="250" width="40" height="20"/>
+    <rect x="190" y="270" width="100" height="20"/>
+    <rect x="210" y="290" width="60" height="20"/>
+    <rect x="150" y="410" width="20" height="20"/>
+    <rect x="330" y="410" width="20" height="20"/>
+  </g>
+  <g id="skin-shadow" fill="#c98a62">
+    <rect x="290" y="250" width="20" height="20"/>
+    <rect x="290" y="270" width="20" height="20"/>
+    <rect x="270" y="290" width="20" height="20"/>
+  </g>
+  <g id="white" fill="#ffffff">
+    <rect x="210" y="310" width="80" height="20"/>
+    <rect x="230" y="330" width="20" height="20"/>
+    <rect x="230" y="350" width="20" height="20"/>
+  </g>
+  <g id="red" fill="#c8321f">
+    <rect x="250" y="330" width="20" height="20"/>
+    <rect x="250" y="350" width="20" height="20"/>
+    <rect x="250" y="370" width="20" height="20"/>
+  </g>
+</g><path d="M90 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M110 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M130 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M150 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M170 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M190 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M210 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M230 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M250 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M270 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M290 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M310 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M330 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M350 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M370 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M390 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M410 90v440" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 90h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 110h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 130h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 150h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 170h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 190h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 210h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 230h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 250h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 270h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 290h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 310h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 330h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 350h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 370h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 390h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 410h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 430h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 450h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 470h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 490h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 510h320" stroke="#8f8a9a" stroke-width=".6"/><path d="M90 530h320" stroke="#8f8a9a" stroke-width=".6"/><text x="100" y="83" font-size="11" text-anchor="middle">1</text><text x="120" y="83" font-size="11" text-anchor="middle">2</text><text x="140" y="83" font-size="11" text-anchor="middle">3</text><text x="160" y="83" font-size="11" text-anchor="middle">4</text><text x="180" y="83" font-size="11" text-anchor="middle">5</text><text x="200" y="83" font-size="11" text-anchor="middle">6</text><text x="220" y="83" font-size="11" text-anchor="middle">7</text><text x="240" y="83" font-size="11" text-anchor="middle">8</text><text x="260" y="83" font-size="11" text-anchor="middle">9</text><text x="280" y="83" font-size="11" text-anchor="middle">10</text><text x="300" y="83" font-size="11" text-anchor="middle">11</text><text x="320" y="83" font-size="11" text-anchor="middle">12</text><text x="340" y="83" font-size="11" text-anchor="middle">13</text><text x="360" y="83" font-size="11" text-anchor="middle">14</text><text x="380" y="83" font-size="11" text-anchor="middle">15</text><text x="400" y="83" font-size="11" text-anchor="middle">16</text><text x="82" y="104" font-size="11" text-anchor="end">1</text><text x="82" y="124" font-size="11" text-anchor="end">2</text><text x="82" y="144" font-size="11" text-anchor="end">3</text><text x="82" y="164" font-size="11" text-anchor="end">4</text><text x="82" y="184" font-size="11" text-anchor="end">5</text><text x="82" y="204" font-size="11" text-anchor="end">6</text><text x="82" y="224" font-size="11" text-anchor="end">7</text><text x="82" y="244" font-size="11" text-anchor="end">8</text><text x="82" y="264" font-size="11" text-anchor="end">9</text><text x="82" y="284" font-size="11" text-anchor="end">10</text><text x="82" y="304" font-size="11" text-anchor="end">11</text><text x="82" y="324" font-size="11" text-anchor="end">12</text><text x="82" y="344" font-size="11" text-anchor="end">13</text><text x="82" y="364" font-size="11" text-anchor="end">14</text><text x="82" y="384" font-size="11" text-anchor="end">15</text><text x="82" y="404" font-size="11" text-anchor="end">16</text><text x="82" y="424" font-size="11" text-anchor="end">17</text><text x="82" y="444" font-size="11" text-anchor="end">18</text><text x="82" y="464" font-size="11" text-anchor="end">19</text><text x="82" y="484" font-size="11" text-anchor="end">20</text><text x="82" y="504" font-size="11" text-anchor="end">21</text><text x="82" y="524" font-size="11" text-anchor="end">22</text><path d="M420 92h8V148h-8" fill="none" stroke="#17111c" stroke-width="2"/><text x="442" y="119.0" font-weight="bold">Rows 1 to 3: spare height</text><text x="442" y="137.0" font-size="14">Tall hats, big hair, ears</text><path d="M420 152h8V228h-8" fill="none" stroke="#17111c" stroke-width="2"/><text x="442" y="195.0" font-weight="bold">Rows 4 to 7: hat or hair</text><path d="M420 232h8V308h-8" fill="none" stroke="#17111c" stroke-width="2"/><text x="442" y="269.0" font-weight="bold">Rows 8 to 11: face</text><text x="442" y="287.0" font-size="14">Eyes on row 9, one pixel each</text><path d="M420 312h8V428h-8" fill="none" stroke="#17111c" stroke-width="2"/><text x="442" y="369.0" font-weight="bold">Rows 12 to 17: body and arms</text><text x="442" y="387.0" font-size="14">Tie, collar, scarf, camera strap</text><path d="M420 432h8V508h-8" fill="none" stroke="#17111c" stroke-width="2"/><text x="442" y="475.0" font-weight="bold">Rows 18 to 21: legs</text><path d="M420 512h8V528h-8" fill="none" stroke="#17111c" stroke-width="2"/><text x="442" y="525.0" font-weight="bold">Row 22: feet must touch this row</text><text x="90" y="554" font-size="14">Columns 1 to 3 and 14 to 16: spare width for props</text><text x="90" y="576" font-size="14">1 game pixel = one 10 × 10 px square on the artboard</text></svg>

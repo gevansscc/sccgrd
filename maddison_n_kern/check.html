@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Question checker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f8e9c6;color:#17111c;color-scheme:light;font:22px/1.25 VT323,"Courier New",monospace}
+header{background:#c8321f;color:#f8e9c6;padding:28px max(5vw,16px)}
+main{padding:24px max(5vw,16px) 60px;max-width:1100px}
+h1,h2{font:400 24px/1.4 "Press Start 2P",monospace;margin:0 0 10px}h2{font-size:16px;margin:34px 0 12px}
+p{margin:0 0 10px;max-width:44em}a{color:#a3260f}
+select,input{font:inherit;width:100%;min-height:50px;border:4px solid #17111c;background:#fff;color:inherit;padding:4px 10px;margin:0 0 12px}
+:focus-visible{outline:4px solid #e9aa35;outline-offset:2px}
+ul{list-style:none;padding:0;margin:0}li{padding:9px 0;border-bottom:3px dotted #cdbb95;overflow-wrap:anywhere}
+.t li{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between}
+#out{font-size:28px;min-height:1.3em}
+</style>
+</head>
+<body>
+<header><h1>Question checker</h1><p>Finds mistakes in the question files and shows how the game will score an answer.</p><p><a href="./" style="color:#f8e9c6">Back to the game</a> &nbsp; <a href="characters.html" style="color:#f8e9c6">Character checker</a></p></header>
+<main>
+<p id="sum" role="status">Reading the files.</p>
+<h2>Problems to fix</h2><ul id="bad"></ul>
+<h2>Try an answer</h2>
+<label for="q">Question</label><select id="q"></select>
+<label for="a">Answer</label><input id="a" autocomplete="off" spellcheck="false">
+<p id="out" role="status"></p>
+<h2>Topics</h2><ul class="t" id="topics"></ul>
+</main>
+<script src="bank.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i), el = (t, s) => { const e = document.createElement(t); e.textContent = s; return e; };
+  // on GitHub Pages, work out the address of each file's edit page
+  const m = location.hostname.match(/^(.+)\.github\.io$/), repo = location.pathname.split('/')[1], edit = f => m && repo ? `https://github.com/${m[1]}/${repo}/edit/main/questions/${f}` : '';
+  const link = (f, s) => { const u = edit(f); if (!u) return el('span', s); const a = el('a', s); a.href = u; return a; };
+  loadBank().then(() => {
+    const n = BANK.reduce((s, p) => s + p.a.reduce((x, t) => x + (t ? t.split(',').length : 0), 0), 0);
+    $('sum').textContent = `${BANK.length} questions and ${n.toLocaleString()} answers in ${TOPICS.length} topics. The daily game goes ${Math.floor(BANK.length / 7)} days before a question comes back.`;
+    if (!PROBLEMS.length) $('bad').append(el('li', 'None found. Good to go.'));
+    PROBLEMS.forEach(b => { const li = el('li', ''); li.append(link(b.file, b.file + (b.line ? ', line ' + b.line : '')), ' ' + b.msg); $('bad').append(li); });
+    TOPICS.forEach(t => { const li = el('li', ''); li.append(link(t.file, `${t.name} (${t.file})`), el('span', `${t.count} questions`)); $('topics').append(li);
+      const g = document.createElement('optgroup'); g.label = t.name; BANK.forEach((p, i) => { if (p.p === t.name) { const o = el('option', p.q); o.value = i; g.append(o); } }); $('q').append(g); });
+    const go = () => { const v = $('a').value.trim(), h = v && find(BANK[$('q').value], v); $('out').textContent = !v ? '' : h ? `Accepted as "${h.name}" for ${PTS[h.tier]} points` : 'Not accepted'; };
+    $('a').oninput = $('q').onchange = go;
+  }, e => { $('sum').textContent = location.protocol === 'file:' ? 'Open this page from its web address, not straight from a folder. README.md explains how.' : 'The files could not be read: ' + e.message; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Madison &amp; Kern</title>
+<meta name="claude:search" content="A daily graphic design trivia game in the style of Krillion, where rarer answers score more. Players type answers to seven timed prompts about typography, color, art and design history, print, HTML and CSS, motion and video, illustration, photography, copywriting, brands and software, and ride an elevator up a 70-floor 1960s ad agency tower on the Windsor, Ontario riverfront. 8-bit pixel art of the Detroit skyline, Ambassador Bridge and river in tomato red, teal and cream, with a burning cigarette as the timer. Includes a daily game, endless practice, topic rounds a pass-around party mode and a shared leaderboard signed with three initials.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+:root{--ink:#17111c;--red:#c8321f;--cream:#f8e9c6;--gold:#e9aa35;--teal:#1d6a68;--wood:#6d3b22;--ash:#cdbb95}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--ink);color:var(--cream);font:22px/1.15 VT323,"Courier New",monospace;overflow:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+#ui{position:relative;height:100%;width:min(640px,60%);padding:24px 16px 24px max(4vw,16px);overflow-y:auto;display:flex;flex-direction:column}
+#view{margin:auto 0;width:100%}
+h1,h2,.px{font-family:"Press Start 2P",VT323,monospace;font-weight:400;margin:0}
+h1{font-size:clamp(28px,4.7vw,52px);line-height:1.2;text-shadow:4px 4px 0 var(--ink)}
+h2{font-size:clamp(16px,2vw,21px);line-height:1.5}
+p{margin:0}
+.lead{text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink);font-size:25px;margin:18px 0 22px;max-width:23em}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:4px solid var(--ink);background:var(--cream);color:var(--ink);min-height:48px;padding:6px 16px;box-shadow:4px 4px 0 var(--ink)}
+button:hover{background:#fff6de}
+button:active{transform:translate(4px,4px);box-shadow:none}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.go{background:var(--gold);font-size:28px;padding:10px 22px}
+.go:hover{background:#f7bf52}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.modes button{text-align:left;padding:10px 14px}
+.modes b,.go b{display:block;font-weight:400;font-size:26px}
+.modes small,.go small{font-size:20px;display:block}
+.modes small{color:#5b4636}
+.card{background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:20px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:16px 0 20px}
+.cast button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;text-align:center}
+.cast img{image-rendering:pixelated}.cast b{font-weight:400;overflow-wrap:anywhere;max-width:100%}.cast small{font-size:19px;color:#5b4636;overflow-wrap:anywhere;max-width:100%}
+.cast [aria-pressed=true]{background:var(--gold)}.cast [aria-pressed=true] small{color:var(--ink)}
+.home .foot{margin-top:20px;font-size:20px}
+.plain{background:var(--ink);color:var(--cream);box-shadow:none;border-color:var(--ink);font-size:20px;min-height:44px;padding:4px 12px}
+.plain:hover{background:#3b2a40}
+.bar span{white-space:nowrap}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.bar .px{font-size:13px;background:var(--ink);color:var(--gold);padding:15px 12px 13px}
+.lights{display:flex;gap:6px;margin-bottom:16px}
+.lights i{flex:1;height:14px;border:3px solid var(--ink);background:var(--ash)}
+.lights i.now{background:var(--gold)}
+.q{min-height:3em;margin:0 0 16px;display:flex;align-items:center}
+/* the cigarette */
+.cig{display:flex;align-items:center;height:20px;margin:0 0 18px;position:relative}
+.cig .filter{flex:0 0 44px;height:20px;background:repeating-linear-gradient(90deg,#d98b3a 0 8px,#c57628 8px 12px);border:3px solid var(--ink);border-right:0}
+.cig .paper{height:20px;background:linear-gradient(#fff 60%,#ddd2bd 60%);border:3px solid var(--ink);border-width:3px 0}
+.cig .ember{flex:0 0 20px;height:20px;border:3px solid var(--ink);border-left:0;background:linear-gradient(90deg,#ff6a1f 50%,#8d8478 50%)}
+.cig .secs{margin-left:10px;font-size:14px;min-width:2.4em}
+.cig.hot .secs{color:#b3200f}
+form{display:flex;gap:12px}
+form input{flex:1;min-height:52px;border:4px solid var(--ink);background:#fff;padding:4px 12px;font-size:26px;width:100%}
+.msg{min-height:1.2em;margin-top:12px}
+.shake{animation:sh .25s steps(4)}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.stamp{display:inline-block;font-size:clamp(15px,2vw,20px);line-height:1.4;padding:12px 14px 9px;border:4px solid currentColor;margin:4px 0 14px;transform:rotate(-2deg)}
+.t0{color:#5b4636}.t1{color:var(--wood)}.t2{color:var(--teal)}.t3{color:#a3420c}.t4{color:#5a2350}.t5{color:#b3200f}.tx{color:var(--ink)}
+.big{font-size:32px;overflow-wrap:anywhere}
+.alts{margin:14px 0 18px;padding-top:12px;border-top:4px dotted var(--ink)}
+.alts li{display:flex;justify-content:space-between;gap:12px}
+ul{list-style:none;margin:0;padding:0}
+.res{margin:16px 0}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:7px 0;border-bottom:3px dotted var(--ash)}
+.res span{color:#5b4636;font-size:19px;grid-column:1/-1}
+.res b{font-weight:400;font-size:24px;overflow-wrap:anywhere}
+.ladder li{display:grid;grid-template-columns:4em 1fr;padding:3px 0}
+.names{display:grid;gap:10px;margin:14px 0}
+.names input{min-height:48px;border:4px solid var(--ink);background:#fff;padding:4px 12px;width:100%}
+.crew{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.crew span{padding:4px 10px;border:3px solid var(--ink);background:#fff}
+.crew .on{background:var(--gold)}.crew .out{opacity:.55;text-decoration:line-through}
+.used{margin-top:12px;font-size:20px;max-height:4.6em;overflow:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.tabs button{box-shadow:none;min-height:44px;padding:4px 12px}
+.tabs button:active{transform:none}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--gold)}
+.board{list-style:none;margin:0 0 16px;padding:0}
+.board li{display:grid;grid-template-columns:2.6em 3.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 8px;border-bottom:3px dotted var(--ash)}
+.board .px{font-size:14px;padding-top:3px}
+.board .me{background:var(--gold)}
+.board .none{display:block;padding:16px 0}
+.tiles{display:flex;gap:3px}
+.tiles i{width:13px;height:13px;border:2px solid var(--ink)}
+#sign{margin-bottom:18px}
+#sf input{flex:0 1 7em;text-transform:uppercase}
+.stand{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:4px dotted var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){
+ #scene{height:30dvh}
+ body.home #scene{height:36dvh}
+ #ui{width:100%;height:70dvh;margin-top:30dvh;padding:16px 16px 28px;background:var(--red)}
+ body.home #ui{height:64dvh;margin-top:36dvh}
+ #view{margin:0}.wide{display:none}
+ h1{font-size:clamp(22px,8.2vw,40px)}
+ .lead{margin:10px 0 14px;font-size:22px}
+ .card{padding:14px;box-shadow:4px 4px 0 var(--ink)}
+ .bar{margin-bottom:10px}.lights{margin-bottom:10px}
+ .q{min-height:0;margin-bottom:12px}
+ .cig{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body class="home">
+<canvas id="scene" aria-hidden="true"></canvas>
+<main id="ui"><div id="view"></div></main>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="bank.js"></script>
+<script src="cast.js"></script>
+<script src="scene.js"></script>
+<script src="board.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

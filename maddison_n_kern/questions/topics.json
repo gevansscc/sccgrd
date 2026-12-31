@@ -1,0 +1,15 @@
+[
+  {"file": "typography.md", "name": "Typography", "about": "Typefaces, anatomy, type designers"},
+  {"file": "color.md", "name": "Colour", "about": "Shades, systems, logos by colour"},
+  {"file": "design-basics.md", "name": "Design basics", "about": "Principles, layout, studio practice"},
+  {"file": "design-history.md", "name": "Design history", "about": "Designers, movements, studios"},
+  {"file": "art-history.md", "name": "Art history", "about": "Artists, paintings, periods"},
+  {"file": "print.md", "name": "Print", "about": "Techniques, prepress, paper, binding"},
+  {"file": "web.md", "name": "Web", "about": "HTML, CSS, browsers, UX"},
+  {"file": "motion.md", "name": "Motion & video", "about": "Animation, After Effects, editing"},
+  {"file": "illustration.md", "name": "Illustration", "about": "Media, technique, illustrators"},
+  {"file": "photography.md", "name": "Photography", "about": "Cameras, light, photographers"},
+  {"file": "copywriting.md", "name": "Copywriting", "about": "Slogans, agencies, wordplay"},
+  {"file": "brands.md", "name": "Brands", "about": "Logos, mascots, guidelines"},
+  {"file": "software.md", "name": "Software", "about": "Photoshop, Illustrator, InDesign"}
+]

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character checker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f8e9c6;color:#17111c;color-scheme:light;font:22px/1.25 VT323,"Courier New",monospace}
+header{background:#c8321f;color:#f8e9c6;padding:28px max(5vw,16px)}
+main{padding:24px max(5vw,16px) 60px;max-width:1100px}
+h1,h2{font:400 24px/1.4 "Press Start 2P",monospace;margin:0 0 10px}h2{font-size:16px;margin:34px 0 12px}
+p{margin:0 0 10px;max-width:44em}a{color:#a3260f}
+select,input{font:inherit;width:100%;min-height:50px;border:4px solid #17111c;background:#fff;color:inherit;padding:4px 10px;margin:0 0 12px}
+:focus-visible{outline:4px solid #e9aa35;outline-offset:2px}
+ul{list-style:none;padding:0;margin:0}li{padding:9px 0;border-bottom:3px dotted #cdbb95;overflow-wrap:anywhere}
+.t li{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between}
+#out{font-size:28px;min-height:1.3em}
+canvas,img{image-rendering:pixelated;display:block}
+#try{max-width:100%}#try canvas{width:min(100%,672px)}#try:empty{display:none}
+.sizes{display:flex;gap:18px;align-items:flex-end;margin:0 0 14px}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.all li{border:4px solid #17111c;background:#fff6de;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+input[type=file]{padding:8px}
+</style>
+</head>
+<body>
+<header><h1>Character checker</h1><p>Test a character drawing before it goes in the game. Your file stays on this computer.</p><p><a href="./" style="color:#f8e9c6">Back to the game</a> &nbsp; <a href="check.html" style="color:#f8e9c6">Question checker</a></p></header>
+<main>
+<h2 style="margin-top:0">Test your SVG</h2>
+<p>Draw on a 160 × 220 px artboard with a 10 px grid. <a href="characters/template.svg" download>Download the template</a> or <a href="characters/spec-sheet.svg">see the spec sheet</a>.</p>
+<label for="f">Choose an SVG file</label><input id="f" type="file" accept=".svg,image/svg+xml">
+<p id="say" role="status"></p><ul id="fix"></ul><div id="try"></div>
+<h2>In the game now</h2><p id="sum"></p><ul class="all" id="all"></ul>
+<h2>Problems to fix</h2><ul id="bad"></ul>
+</main>
+<script src="cast.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i), el = (t, s = '') => { const e = document.createElement(t); e.textContent = s; return e; };
+  const m = location.hostname.match(/^(.+)\.github\.io$/), repo = location.pathname.split('/')[1];
+  const link = (f, s) => { if (!m || !repo) return el('span', s); const a = el('a', s); a.href = `https://github.com/${m[1]}/${repo}/${/svg$/i.test(f) ? 'blob' : 'edit'}/main/characters/${f}`; return a; };
+  const pic = (art, z) => { const i = new Image(16 * z, 22 * z); i.src = art.toDataURL(); i.alt = ''; return i; };
+  // every wall a character can stand in front of
+  const WALLS = ['#f8e9c6', '#e9aa35', '#dd6a2b', '#1d6a68', '#8c4a2a', '#d9c79c', '#241a2a'];
+  $('f').onchange = async () => {
+    const file = $('f').files[0]; $('fix').replaceChildren(); $('try').replaceChildren(); $('say').textContent = ''; if (!file) return;
+    const r = await Cast.read(await file.text());
+    $('say').textContent = !r.art ? "The game can't use this file yet." : r.problems.length ? 'It works, but fix these first.' : 'Ready for the game.';
+    r.problems.forEach(p => $('fix').append(el('li', p))); if (!r.art) return;
+    const c = el('canvas'), g = c.getContext('2d'); c.width = WALLS.length * 24; c.height = 28; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Your character on each background in the game');
+    WALLS.forEach((w, i) => { g.fillStyle = w; g.fillRect(i * 24, 0, 24, 28); g.fillStyle = '#17111c'; g.fillRect(i * 24, 26, 24, 2); g.drawImage(r.art, i * 24 + 4, 4); });
+    const s = el('div'); s.className = 'sizes'; s.append(pic(r.art, 8), pic(r.art, 3)); $('try').append(s, c);
+  };
+  Cast.load().then(() => {
+    $('sum').textContent = Cast.list.length + (Cast.list.length === 1 ? ' character.' : ' characters.');
+    Cast.list.forEach(c => { const li = el('li'); li.append(pic(c.art, 5), el('span', c.name)); if (c.by) li.append(el('span', 'by ' + c.by)); $('all').append(li); });
+    if (!Cast.problems.length) $('bad').append(el('li', 'None found. Good to go.'));
+    Cast.problems.forEach(p => { const li = el('li'); li.append(link(p.file, p.file + (p.line ? ', line ' + p.line : '')), ' ' + p.msg); $('bad').append(li); });
+  }, () => { $('sum').textContent = location.protocol === 'file:' ? 'Open this page from its web address, not straight from a folder.' : "characters/list.md couldn't be read."; });
+}
+</script>
+</body>
+</html>
