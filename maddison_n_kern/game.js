@@ -12,14 +12,14 @@
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
 
   // ---- saving (this browser only)
-  let st = { hist: {}, best: 0, audio: false, timed: true, who: '', live: null, crew: ['', ''] };
+  let st = { hist: {}, best: 0, lively: true, timed: true, who: '', live: null, crew: ['', ''] };
   try { Object.assign(st, JSON.parse(localStorage.getItem('mk1') || '{}')); } catch (e) {}
-  if (st.music) st.audio = true; delete st.music; delete st.sound; delete st.still; // settings from older versions
+  for (const k of ['music', 'sound', 'still', 'audio']) delete st[k]; // settings from older versions
   const save = () => { try { localStorage.setItem('mk1', JSON.stringify(st)); } catch (e) {} };
   Scene.cast(st.who);
 
   // ---- sound
-  let ac; const beep = (notes, type = 'square') => { if (!st.audio) return; try {
+  let ac; const beep = (notes, type = 'square') => { if (!st.lively) return; try {
     ac = ac || new AudioContext(); ac.resume(); let t = ac.currentTime + .01;
     for (const [f, d] of notes) { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(.045, t); v.gain.linearRampToValueAtTime(0, t + d); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d); t += d * .8; }
   } catch (e) {} };
@@ -74,7 +74,7 @@
     on('b-home', home);
   }
   function rules() {
-    screen(`<div class="card"><h2>House rules</h2><p style="margin:14px 0">Seven prompts, ${SECS} seconds each. Type any answer that fits. A wrong guess costs nothing but time, so keep trying until the cigarette burns down. Small typos are forgiven. If you'd rather not race the clock, turn the timer off in the lobby. Scoring stays the same. The rarer your answer, the more points, and every 10 points is one floor.</p>
+    screen(`<div class="card"><h2>House rules</h2><p style="margin:14px 0">Seven prompts, ${SECS} seconds each. Type any answer that fits. A wrong guess costs nothing but time, so keep trying until the cigarette burns down. Small typos are forgiven. If you'd rather not race the clock, turn the timer off in the lobby. Scoring stays the same. The speaker button turns the sound and the moving scene on or off. The rarer your answer, the more points, and every 10 points is one floor.</p>
       <ul class="ladder">${TIERS.map((t, i) => `<li><span class="t${i}">${PTS[i]} pts</span><span class="t${i}">${t}</span></li>`).join('')}</ul>
       <p style="margin:14px 0 18px">Rarity is set by the house: answers were sorted by hand, not by counting what other players said. The agency is made up. The view is Windsor, Ontario, looking across the river to Detroit from Riverside Drive West.</p><button id="b-home">Back to the lobby</button></div>`);
     on('b-home', home);
@@ -218,11 +218,11 @@
     // a beat before Enter works, so nobody types through the result
     const b = $('#b-go'); b.disabled = true; setTimeout(() => { b.disabled = false; b.isConnected && b.focus({ preventScroll: true }); }, 900);
   }
-  // one button for music and sound effects. Both are off until someone asks for them. On a return visit the music waits for the first tap or key, as browsers require
-  { const b = $('#b-snd'), paint = () => { b.setAttribute('aria-pressed', st.audio); b.title = 'Sound ' + (st.audio ? 'on' : 'off'); };
+  // one button for sound (music and effects) and motion, on to start with. The music waits for the first tap or key, as browsers require
+  { const b = $('#b-snd'), paint = () => { b.setAttribute('aria-pressed', st.lively); b.title = 'Sound and motion ' + (st.lively ? 'on' : 'off'); Scene.pause(!st.lively); };
     const play = () => Music.on().catch(() => say("The music didn't load. Sound effects are still on."));
-    b.onclick = () => { st.audio = !st.audio; save(); paint(); if (st.audio) { sfx.ding(); play(); } else Music.off(); }; paint();
-    const first = e => { removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (st.audio && !b.contains(e.target)) play(); };
+    b.onclick = () => { st.lively = !st.lively; save(); paint(); if (st.lively) { sfx.ding(); play(); } else Music.off(); }; paint();
+    const first = e => { removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (st.lively && !b.contains(e.target)) play(); };
     addEventListener('pointerup', first, true); addEventListener('keydown', first, true); }
   globalThis.MK = { find, daily, norm };
   view.innerHTML = '<div class="plate"><h1>Madison<br>&amp; Kern</h1><p class="lead">Unlocking the filing cabinets.</p></div>';
