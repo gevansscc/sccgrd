@@ -1,34 +1,71 @@
-// Photoshop Tennis page
-:root{color-scheme:light;--court:#1f3fae;--deep:#142a78;--ball:#dcf23c;--ink:#10183a;--paper:#f3f5fc;--mute:#4c5677;--rule:#c6cde4}
+// Photoshop Tennis page: grass court, honours board, club green and purple
+:root{color-scheme:light;--board:#0c3b25;--line:#2c5c43;--purple:#4a2170;--gold:#ecd597;--ink:#1c2420;--mute:#4d5a52;--rule:#cfd8d1}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Archivo,Helvetica,Arial,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Libre Franklin",Helvetica,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 h1,h2,h3,p{margin:0}
-h1,h2{font-stretch:80%;font-weight:800;line-height:1.05;text-wrap:balance}
-h1{font-size:clamp(40px,7vw,72px)}h2{font-size:32px;margin-bottom:16px}h3{font-size:21px;line-height:1.25}
-a{color:var(--court)}:focus-visible{outline:3px solid #e0561b;outline-offset:3px}
-.court{background:var(--court);color:#fff;padding:40px 0 52px}
-.court a{color:#fff}.court .intro{max-width:52ch;margin:14px 0 30px;font-size:18px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+h1,h2,h3,.ladder tbody th{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400}
+h1{font-size:40px;font-size:clamp(38px,7.4vw,76px);line-height:1.05;letter-spacing:-.02em}
+h2{font-size:34px;line-height:1.15;color:var(--purple);margin-bottom:18px}
+h3{font-size:23px;line-height:1.25}
+a{color:var(--purple)}
+:focus-visible{outline:3px solid #c2410c;outline-offset:3px}
+
+// Mown grass, with chalk lines running down both sides of the court
+.court{color:#fff;background:#2c662d repeating-linear-gradient(90deg,#2c662d 0,#2c662d 90px,#35742f 90px,#35742f 180px);padding:0 20px;border-bottom:8px solid #fff}
+.court .wrap{max-width:1080px;padding:52px 40px 48px;border-left:5px solid #fff;border-right:5px solid #fff}
+.court a{color:#fff}
+.court .intro{max-width:50ch;margin:16px 0 34px;font-size:18px}
+.court .note{margin-top:18px;font-size:15px;max-width:66ch}
+// Club stripe under the baseline
+.court + section::before{content:"";display:block;height:14px;margin-bottom:48px;background:linear-gradient(var(--board) 50%,var(--purple) 50%)}
+
+table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
 th,td{text-align:center;padding:10px 8px}
-.ladder{border:3px solid #fff}
-.ladder th,.ladder td{border-top:2px solid #fff}
-.ladder thead th{border:0;font-weight:600;font-size:15px}
-.ladder tbody th{text-align:left;font-size:22px;font-weight:750}
-.ladder thead th:nth-child(2){text-align:left}
-.ladder tbody td:first-child{font-size:22px;font-weight:800;border-right:2px solid #fff;width:64px}
-.ladder tr.top td:first-child{background:var(--ball);color:var(--ink)}
-.note{margin-top:12px;font-size:15px}
-section{padding:44px 0 8px}section:last-of-type{padding-bottom:60px}
-.match{border-top:2px solid var(--ink);padding:18px 0 26px;display:grid;grid-template-columns:1fr minmax(0,440px);gap:10px 32px}
+
+// Honours board
+.ladder{background:var(--board);border:10px solid var(--purple);outline:2px solid #fff}
+.ladder th,.ladder td{border-top:1px solid var(--line)}
+.ladder thead th{border:0;font-weight:500;font-size:15px;padding-top:16px}
+.ladder thead th:nth-child(2),.ladder tbody th{text-align:left}
+.ladder tbody th{font-size:25px;color:var(--gold)}
+.ladder tbody td{font-size:18px}
+.ladder tbody td:first-child{width:84px;font-family:"Libre Caslon Text",Georgia,serif;font-size:25px;color:var(--gold)}
+.ladder tr.top td:first-child{background:var(--gold);color:var(--board)}
+.ladder tbody td[colspan]{width:auto;padding:26px 16px;font-size:20px}
+
+section{padding:0 0 44px}
+.rules{padding-bottom:64px}
+.match{border-top:1px solid var(--board);padding:22px 0 30px;display:grid;grid-template-columns:1fr minmax(0,440px);gap:12px 36px;align-items:start}
 .match p{color:var(--mute);margin-top:4px}
 .match .recap p{color:var(--ink);margin-top:10px}
-.match .live{color:var(--ink);font-weight:700}.live span{background:var(--ball);padding:2px 8px}
-.match th,.match td{border:1px solid var(--rule);background:#fff}
-.match tbody th{text-align:left}.match thead th{font-size:15px;font-weight:600}
-.match tr.won th,.match tr.won td:last-child{background:var(--ball);font-weight:800}
-ol{padding-left:24px;max-width:68ch;margin:0 0 32px}li{margin-bottom:10px}
-.rules th,.rules td{text-align:left;vertical-align:top;border-top:1px solid var(--rule);padding:10px 12px 10px 0}
-@media(max-width:700px){.match{grid-template-columns:1fr}.ladder tbody th{font-size:19px}th,td{padding:9px 5px}.ladder tbody td:first-child{width:46px}}
-.check{color:#b3261e;font-weight:700}
-footer{border-top:1px solid var(--rule);padding:20px;text-align:center;font-size:15px}
+.match .live{margin-top:10px}
+.match .live span{background:var(--purple);color:#fff;font-weight:600;padding:4px 10px}
+.match .check{color:#b3261e;font-weight:700}
+
+// Courtside scoreboard
+.match table{background:var(--board);color:#fff}
+.match th,.match td{border:1px solid var(--line)}
+.match thead th{font-size:14px;font-weight:500}
+.match table a{color:#fff}
+.match tbody th{text-align:left;font-weight:600;padding-left:12px}
+.match tbody td{font-size:19px}
+.match td b{color:var(--gold)}
+.match tr.won th,.match tr.won td:last-child{background:var(--purple);font-weight:700}
+
+ol{padding-left:24px;max-width:68ch;margin:0 0 40px}
+li{margin-bottom:10px}
+li::marker{color:var(--purple);font-weight:600}
+.rules th,.rules td{text-align:left;vertical-align:top;border-top:1px solid var(--rule);padding:12px 16px 12px 0}
+footer{background:var(--board);color:#fff;padding:22px 20px;text-align:center;font-size:15px}
+
+@media(max-width:700px){
+  .court{padding:0 8px}
+  .court .wrap{padding:36px 12px 34px;border-width:0 3px}
+  .ladder{border-width:6px}
+  .ladder tbody th,.ladder tbody td:first-child{font-size:20px}
+  .ladder tbody td:first-child{width:50px}
+  .ladder thead th{font-size:14px}
+  th,td{padding:10px 5px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
