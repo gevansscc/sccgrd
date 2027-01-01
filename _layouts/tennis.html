@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  {% if page.noindex %}<meta name="robots" content="noindex">{% endif %}
+  <title>{{ page.title }} | {{ site.title }}</title>
+  {% include gtm-head.html %}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..850&amp;display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/tennis.css' | relative_url }}">
+</head>
+<body>
+  {% include gtm-body.html %}
+  <main>
+    <div class="court"><div class="wrap">
+      <h1>{{ page.title }}</h1>
+      <p class="intro">Two students, one prompt, one PSD passed back and forth. Follow each match and its votes on <a href="https://www.instagram.com/s.c.c.grd/">@s.c.c.grd</a>.</p>
+      {% include tennis-ladder.html %}
+      <p class="note">Ranked by matches won, then by rounds won minus rounds lost. The top two meet in the live face-off at the end of the semester.</p>
+    </div></div>
+    <section><div class="wrap">
+      <h2>Who played who</h2>
+      {% assign matches = site.tennis | sort: "match" | reverse %}
+      {% for m in matches %}{% include tennis-match.html match=m %}{% else %}<p>The first match is on its way.</p>{% endfor %}
+    </div></section>
+    <section class="rules"><div class="wrap">
+      {{ content }}
+    </div></section>
+  </main>
+  {% include footer.html %}
+</body>
+</html>

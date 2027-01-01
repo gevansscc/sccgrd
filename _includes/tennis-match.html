@@ -1,0 +1,35 @@
+{%- assign m = include.match -%}
+{%- assign s = 0 -%}{%- assign t = 0 -%}{%- assign bad = false -%}
+{%- for r in m.rounds -%}
+  {%- if r.winner == m.server -%}{%- assign s = s | plus: 1 -%}
+  {%- elsif r.winner == m.returner -%}{%- assign t = t | plus: 1 -%}
+  {%- else -%}{%- assign bad = true -%}{%- endif -%}
+{%- endfor -%}
+{%- assign done = false -%}{%- if m.rounds.size == 3 -%}{%- assign done = true -%}{%- endif -%}
+{%- assign swin = false -%}{%- assign twin = false -%}
+{%- if done -%}{%- if s > t -%}{%- assign swin = true -%}{%- else -%}{%- assign twin = true -%}{%- endif -%}{%- endif -%}
+<article class="match">
+  <div>
+    <h3>{% if swin %}{{ m.server | escape }} beat {{ m.returner | escape }}{% elsif twin %}{{ m.returner | escape }} beat {{ m.server | escape }}{% else %}{{ m.server | escape }} vs. {{ m.returner | escape }}{% endif %}</h3>
+    <p>{{ m.prompt | escape }}</p>
+    <p>Started {{ m.started | date: "%B %-d, %Y" }}</p>
+    {% unless done %}<p class="live"><span>Playing now</span></p>{% endunless %}
+    {% if bad %}<p class="check">Check this match file: a round winner doesn't match either player's name.</p>{% endif %}
+    <div class="recap">{{ m.content | markdownify }}</div>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Votes</th>
+      {%- for i in (0..2) -%}{%- assign r = m.rounds[i] -%}{%- assign n = i | plus: 1 -%}
+      <th scope="col">{% if r.post %}<a href="{{ r.post | escape }}" aria-label="Round {{ n }} on Instagram">Round {{ n }}</a>{% else %}Round {{ n }}{% endif %}</th>
+      {%- endfor -%}
+      <th scope="col">Won</th></tr></thead>
+    <tbody>
+      <tr{% if swin %} class="won"{% endif %}><th scope="row">{{ m.server | escape }}</th>
+      {%- for i in (0..2) -%}{%- assign r = m.rounds[i] -%}<td>{% if r == nil %}–{% elsif r.winner == m.server %}<b>{{ r.server_votes | default: "Won" }}</b>{% else %}{{ r.server_votes | default: "Lost" }}{% endif %}</td>{%- endfor -%}
+      <td>{{ s }}</td></tr>
+      <tr{% if twin %} class="won"{% endif %}><th scope="row">{{ m.returner | escape }}</th>
+      {%- for i in (0..2) -%}{%- assign r = m.rounds[i] -%}<td>{% if r == nil %}–{% elsif r.winner == m.returner %}<b>{{ r.returner_votes | default: "Won" }}</b>{% else %}{{ r.returner_votes | default: "Lost" }}{% endif %}</td>{%- endfor -%}
+      <td>{{ t }}</td></tr>
+    </tbody>
+  </table>
+</article>

@@ -67,6 +67,9 @@ collections:
   students:
     output: true
     permalink: /students/:name/
+  # Photoshop Tennis: one file per match, all shown on /photoshop-tennis/
+  tennis:
+    output: false
 
 defaults:
   - scope:

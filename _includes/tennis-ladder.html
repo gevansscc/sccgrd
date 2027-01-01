@@ -1,0 +1,39 @@
+{%- comment -%}
+  Builds the ladder from the finished matches in _tennis.
+  Each player becomes one line of text, "sortkey|name|won|lost|rounds won|rounds lost",
+  where a lower sort key means a higher place.
+{%- endcomment -%}
+{%- assign names = "" -%}
+{%- for m in site.tennis -%}{%- if m.rounds.size == 3 -%}{%- assign names = names | append: m.server | append: "|" | append: m.returner | append: "|" -%}{%- endif -%}{%- endfor -%}
+{%- assign names = names | split: "|" | uniq -%}
+{%- assign lines = "" -%}
+{%- for name in names -%}
+  {%- assign won = 0 -%}{%- assign lost = 0 -%}{%- assign rw = 0 -%}{%- assign rl = 0 -%}
+  {%- for m in site.tennis -%}
+    {%- if m.rounds.size == 3 -%}{%- if m.server == name or m.returner == name -%}
+      {%- assign mine = 0 -%}
+      {%- for r in m.rounds -%}{%- if r.winner == name -%}{%- assign mine = mine | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      {%- assign theirs = 3 | minus: mine -%}
+      {%- assign rw = rw | plus: mine -%}{%- assign rl = rl | plus: theirs -%}
+      {%- if mine > theirs -%}{%- assign won = won | plus: 1 -%}{%- else -%}{%- assign lost = lost | plus: 1 -%}{%- endif -%}
+    {%- endif -%}{%- endif -%}
+  {%- endfor -%}
+  {%- assign key = won | times: 100 | plus: rw | minus: rl -%}
+  {%- assign key = 50000 | minus: key -%}
+  {%- assign lines = lines | append: key | append: "|" | append: name | append: "|" | append: won | append: "|" | append: lost | append: "|" | append: rw | append: "|" | append: rl | append: ";;" -%}
+{%- endfor -%}
+{%- assign lines = lines | split: ";;" | sort -%}
+<table class="ladder">
+  <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Rounds</th></tr></thead>
+  <tbody>
+  {%- assign last = "" -%}{%- assign place = 0 -%}
+  {%- for line in lines -%}
+    {%- assign p = line | split: "|" -%}
+    {%- if p[0] != last -%}{%- assign place = forloop.index -%}{%- endif -%}
+    {%- assign last = p[0] %}
+    <tr{% if place <= 2 %} class="top"{% endif %}><td>{{ place }}</td><th scope="row">{{ p[1] | escape }}</th><td>{{ p[2] }}</td><td>{{ p[3] }}</td><td>{{ p[4] }}–{{ p[5] }}</td></tr>
+  {%- else %}
+    <tr><td colspan="5">The ladder starts when the first match is finished.</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>

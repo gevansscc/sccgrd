@@ -1,0 +1,34 @@
+// Photoshop Tennis page
+:root{color-scheme:light;--court:#1f3fae;--deep:#142a78;--ball:#dcf23c;--ink:#10183a;--paper:#f3f5fc;--mute:#4c5677;--rule:#c6cde4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Archivo,Helvetica,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-stretch:80%;font-weight:800;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,72px)}h2{font-size:32px;margin-bottom:16px}h3{font-size:21px;line-height:1.25}
+a{color:var(--court)}:focus-visible{outline:3px solid #e0561b;outline-offset:3px}
+.court{background:var(--court);color:#fff;padding:40px 0 52px}
+.court a{color:#fff}.court .intro{max-width:52ch;margin:14px 0 30px;font-size:18px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:10px 8px}
+.ladder{border:3px solid #fff}
+.ladder th,.ladder td{border-top:2px solid #fff}
+.ladder thead th{border:0;font-weight:600;font-size:15px}
+.ladder tbody th{text-align:left;font-size:22px;font-weight:750}
+.ladder thead th:nth-child(2){text-align:left}
+.ladder tbody td:first-child{font-size:22px;font-weight:800;border-right:2px solid #fff;width:64px}
+.ladder tr.top td:first-child{background:var(--ball);color:var(--ink)}
+.note{margin-top:12px;font-size:15px}
+section{padding:44px 0 8px}section:last-of-type{padding-bottom:60px}
+.match{border-top:2px solid var(--ink);padding:18px 0 26px;display:grid;grid-template-columns:1fr minmax(0,440px);gap:10px 32px}
+.match p{color:var(--mute);margin-top:4px}
+.match .recap p{color:var(--ink);margin-top:10px}
+.match .live{color:var(--ink);font-weight:700}.live span{background:var(--ball);padding:2px 8px}
+.match th,.match td{border:1px solid var(--rule);background:#fff}
+.match tbody th{text-align:left}.match thead th{font-size:15px;font-weight:600}
+.match tr.won th,.match tr.won td:last-child{background:var(--ball);font-weight:800}
+ol{padding-left:24px;max-width:68ch;margin:0 0 32px}li{margin-bottom:10px}
+.rules th,.rules td{text-align:left;vertical-align:top;border-top:1px solid var(--rule);padding:10px 12px 10px 0}
+@media(max-width:700px){.match{grid-template-columns:1fr}.ladder tbody th{font-size:19px}th,td{padding:9px 5px}.ladder tbody td:first-child{width:46px}}
+.check{color:#b3261e;font-weight:700}
+footer{border-top:1px solid var(--rule);padding:20px;text-align:center;font-size:15px}
